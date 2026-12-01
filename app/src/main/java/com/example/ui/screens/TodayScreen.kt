@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -678,7 +679,9 @@ private fun DailyVerseBannerCard(
                     fontSize = 13.5.sp,
                     lineHeight = 20.5.sp
                 ),
-                color = g.devotionalGold
+                color = g.devotionalGold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(10.dp))
             SacredTilakDivider()
@@ -694,7 +697,9 @@ private fun DailyVerseBannerCard(
                 fontSize = 14.5.sp,
                 lineHeight = 22.sp
             ),
-            color = g.textPrimary
+            color = g.textPrimary,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
         )
 
         Spacer(Modifier.height(12.dp))
