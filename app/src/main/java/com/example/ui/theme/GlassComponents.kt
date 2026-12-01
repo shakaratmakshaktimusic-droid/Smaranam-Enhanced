@@ -77,58 +77,11 @@ fun ForestGlassBackdrop(
     content: @Composable BoxScope.() -> Unit
 ) {
     val g = FreedomGlass.colors
-    val targetGlow = when (mood) {
-        BackdropMood.CALM -> g.orbGlow
-        BackdropMood.ACTIVE -> g.shieldActive
-        BackdropMood.LOCKED -> g.lockedAmber
-        BackdropMood.SHIELD -> g.dangerCoral
-    }
-    val glowColor by animateColorAsState(
-        targetValue = targetGlow,
-        animationSpec = tween(durationMillis = 420),
-        label = "backdrop_glow"
-    )
-
-    val bgBrush = remember(g.bgTop, g.bgBottom) {
-        Brush.verticalGradient(colors = listOf(g.bgTop, g.bgBottom))
-    }
-
+    val backgroundColor = if (g.isDark) Color(0xFF080F1F) else Color(0xFFF7F1E6)
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(bgBrush)
-            .drawBehind {
-                val topOrbRadius = size.minDimension * 0.85f
-                val topAlpha = if (g.isDark) 0.24f else 0.30f
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            glowColor.copy(alpha = topAlpha),
-                            glowColor.copy(alpha = topAlpha * 0.35f),
-                            Color.Transparent
-                        ),
-                        center = Offset(size.width * 0.92f, size.height * 0.06f),
-                        radius = topOrbRadius
-                    ),
-                    radius = topOrbRadius,
-                    center = Offset(size.width * 0.92f, size.height * 0.06f)
-                )
-
-                val bottomOrbRadius = size.minDimension * 0.72f
-                val bottomAlpha = if (g.isDark) 0.12f else 0.16f
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            g.primaryAccent.copy(alpha = bottomAlpha),
-                            Color.Transparent
-                        ),
-                        center = Offset(size.width * 0.08f, size.height * 0.92f),
-                        radius = bottomOrbRadius
-                    ),
-                    radius = bottomOrbRadius,
-                    center = Offset(size.width * 0.08f, size.height * 0.92f)
-                )
-            }
+            .background(backgroundColor)
     ) {
         content()
     }
@@ -141,38 +94,26 @@ fun ForestGlassBackdrop(
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 22.dp,
+    cornerRadius: Dp = 24.dp,
     elevated: Boolean = false,
     accentBorderColor: Color? = null,
-    contentPadding: PaddingValues = PaddingValues(18.dp),
+    contentPadding: PaddingValues = PaddingValues(20.dp),
     animateSize: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val g = FreedomGlass.colors
+    val palette = FreedomGlass.colors
     val shape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
-    val bgColor = if (elevated) g.glassSurfaceElevated else g.glassSurface
-    val borderStroke = remember(g.isDark, g.glassBorder, accentBorderColor) {
-        BorderStroke(
-            width = 1.dp,
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    accentBorderColor?.copy(alpha = 0.62f)
-                        ?: if (g.isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.96f),
-                    accentBorderColor?.copy(alpha = 0.24f) ?: g.glassBorder
-                )
-            )
-        )
-    }
-
-    val finalModifier = if (onClick != null) {
+    val surfaceColor = if (elevated) palette.glassSurfaceElevated else palette.glassSurface
+    val outline = accentBorderColor ?: palette.glassBorder.copy(alpha = if (palette.isDark) 0.78f else 0.9f)
+    val interactionSource = remember { MutableInteractionSource() }
+    val cardModifier = if (onClick != null) {
         val haptics = rememberFreedomHaptics()
-        val interactionSource = remember { MutableInteractionSource() }
         modifier
             .fillMaxWidth()
-            .colorOsPressScale(interactionSource, pressedScale = 0.985f)
+            .colorOsPressScale(interactionSource, pressedScale = 0.988f)
             .clip(shape)
-            .border(borderStroke, shape)
+            .border(1.dp, outline, shape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = androidx.compose.material3.ripple(),
@@ -185,17 +126,20 @@ fun GlassCard(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(borderStroke, shape)
+            .border(1.dp, outline, shape)
     }
 
     Surface(
-        modifier = finalModifier,
+        modifier = cardModifier,
         shape = shape,
-        color = bgColor,
+        color = surfaceColor,
         tonalElevation = 0.dp,
-        shadowElevation = if (g.isDark) 0.dp else 3.dp
+        shadowElevation = if (palette.isDark) 5.dp else 2.dp
     ) {
-        Column(modifier = Modifier.padding(contentPadding), content = content)
+        Column(
+            modifier = Modifier.padding(contentPadding),
+            content = content
+        )
     }
 }
 
