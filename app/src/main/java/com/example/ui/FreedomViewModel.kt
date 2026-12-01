@@ -118,7 +118,62 @@ class FreedomViewModel(application: Application) : AndroidViewModel(application)
     val isFetchingVerse: StateFlow<Boolean> = _isFetchingVerse.asStateFlow()
 
     private var verseOffset: Int = 0
+    private var selectedScripturePrefix: String = scripturePrefixFor(_currentVerse.value.id)
     private var verseFetchJob: Job? = null
+
+    private fun scripturePrefixFor(id: String): String = when {
+        id.startsWith("sb_") -> "sb_"
+        id.startsWith("cc_") -> "cc_"
+        id.startsWith("noi_") -> "noi_"
+        else -> "bg_"
+    }
+
+    /**
+     * Selects a scripture family explicitly. The selected family is kept for refresh
+     * and next-verse actions; a missing offline translation is never replaced with
+     * a verse from a different book.
+     */
+    fun selectScripture(prefix: String) {
+        val normalized = when (prefix) {
+            "bg_", "sb_", "cc_", "noi_" -> prefix
+            else -> return
+        }
+        val refs = KrishnaSmaranamCatalog.VEDABASE_108_REFS.filter { it.id.startsWith(normalized) }
+        val target = refs.firstOrNull() ?: return
+        selectedScripturePrefix = normalized
+        verseOffset = 0
+        verseFetchJob?.cancel()
+
+        val saved = fastStore.getCachedVedabaseVerse(target.id)
+            ?: KrishnaSmaranamCatalog.VERIFIED_OFFLINE_VERSES.firstOrNull { it.id == target.id }
+        _currentVerse.value = saved ?: DevotionalVerse(
+            id = target.id,
+            citation = target.citation,
+            vedabaseUrl = target.vedabaseUrl,
+            pillar = target.pillar,
+            sanskritIast = "",
+            englishTranslation = "Loading this scripture from Vedabase…",
+            fromLiveVedabase = false
+        )
+
+        if (saved != null) return
+        verseFetchJob = viewModelScope.launch {
+            _isFetchingVerse.value = true
+            try {
+                val live = vedabaseService.fetchLiveVerse(target)
+                if (live != null) {
+                    fastStore.putCachedVedabaseVerse(live)
+                    _currentVerse.value = live
+                } else if (_currentVerse.value.id == target.id) {
+                    _currentVerse.value = _currentVerse.value.copy(
+                        englishTranslation = "This passage could not load. Check the internet connection and try again."
+                    )
+                }
+            } finally {
+                _isFetchingVerse.value = false
+            }
+        }
+    }
 
     private val _themeMode = MutableStateFlow(repository.getThemeMode())
     private val _lockedModeDefault = MutableStateFlow(repository.isLockedModeDefault())
@@ -345,7 +400,9 @@ class FreedomViewModel(application: Application) : AndroidViewModel(application)
      */
     fun refreshDailyVerseIfNeeded() {
         val (todayKey, dayOfYear) = todayDateKeyAndDayOfYear()
-        val targetRef = KrishnaSmaranamCatalog.refForDay(dayOfYear, verseOffset)
+        val scriptureRefs = KrishnaSmaranamCatalog.VEDABASE_108_REFS.filter { it.id.startsWith(selectedScripturePrefix) }
+        val targetRef = scriptureRefs.getOrNull(Math.floorMod(verseOffset, scriptureRefs.size))
+            ?: KrishnaSmaranamCatalog.refForDay(dayOfYear, verseOffset)
         val alreadyFetchedToday = fastStore.getLastDailyVerseDayKey() == todayKey &&
             fastStore.getCachedDailyVerseId() == targetRef.id &&
             fastStore.getCachedVedabaseVerse(targetRef.id) != null
@@ -378,7 +435,9 @@ class FreedomViewModel(application: Application) : AndroidViewModel(application)
     fun nextDevotionalVerse() {
         verseOffset += 1
         val (todayKey, dayOfYear) = todayDateKeyAndDayOfYear()
-        val nextRef = KrishnaSmaranamCatalog.refForDay(dayOfYear, verseOffset)
+        val scriptureRefs = KrishnaSmaranamCatalog.VEDABASE_108_REFS.filter { it.id.startsWith(selectedScripturePrefix) }
+        val nextRef = scriptureRefs.getOrNull(Math.floorMod(verseOffset, scriptureRefs.size))
+            ?: KrishnaSmaranamCatalog.refForDay(dayOfYear, verseOffset)
 
         // Instant hit from local Vedabase cache
         fastStore.getCachedVedabaseVerse(nextRef.id)?.let { cached ->
