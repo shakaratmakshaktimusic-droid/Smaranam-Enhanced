@@ -211,6 +211,7 @@ private fun FreedomAppRoot(viewModel: FreedomViewModel) {
                             isFetchingVerseFlow = viewModel.isFetchingVerse,
                             onUpdateDailyOffering = { viewModel.updateDailyOffering(it) },
                             onNextVerse = { viewModel.nextDevotionalVerse() },
+                            onSelectScripture = { viewModel.selectScripture(it) },
                             onStartSessionClick = { currentTab = FreedomTab.SESSIONS },
                             onStopSession = { viewModel.stopActiveSession() },
                             onExtendSession = { viewModel.extendActiveSession(it) },
