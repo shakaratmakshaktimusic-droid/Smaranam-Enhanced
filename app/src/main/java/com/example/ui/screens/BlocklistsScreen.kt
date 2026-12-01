@@ -293,16 +293,29 @@ private fun BlocklistListView(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item(key = "blocklists_title") {
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 6.dp),
-                    contentAlignment = Alignment.Center
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Text(
-                        text = "Blocklists",
-                        style = MaterialTheme.typography.titleLarge,
+                        text = "YOUR DIGITAL BOUNDARIES",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.5.sp
+                        ),
+                        color = g.devotionalGold
+                    )
+                    Text(
+                        text = "Protection",
+                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp),
                         color = g.textPrimary
+                    )
+                    Text(
+                        text = "Choose what stays available and what stays out of reach.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = g.textSecondary
                     )
                 }
             }
