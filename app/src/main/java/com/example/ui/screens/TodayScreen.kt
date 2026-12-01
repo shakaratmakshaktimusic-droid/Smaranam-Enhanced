@@ -203,23 +203,6 @@ fun TodayScreen(
         }
 
         // Quiet Daily Rotating Authentic Vedabase Verse Banner
-        item(key = "today_daily_verse") {
-            DailyVerseBannerCard(
-                currentVerseFlow = currentVerseFlow,
-                isFetchingVerseFlow = isFetchingVerseFlow,
-                onNextVerse = onNextVerse
-            )
-        }
-
-        // Single-line "My Offering Today:" editable anchor (no streaks or checkboxes)
-        item(key = "today_daily_offering") {
-            DailyOfferingCard(
-                dailyOfferingFlow = dailyOfferingFlow,
-                onUpdateDailyOffering = onUpdateDailyOffering
-            )
-        }
-
-        // Greeting + Primary CTA
         item(key = "today_greeting") {
             GlassCard(
                 elevated = true,
@@ -272,6 +255,23 @@ fun TodayScreen(
         }
 
         // YouTube Study Mode Quick Card (SafeSearch & Adult Protection run silently in backend)
+        item(key = "today_daily_verse") {
+            DailyVerseBannerCard(
+                currentVerseFlow = currentVerseFlow,
+                isFetchingVerseFlow = isFetchingVerseFlow,
+                onNextVerse = onNextVerse
+            )
+        }
+
+        // Single-line "My Offering Today:" editable anchor (no streaks or checkboxes)
+        item(key = "today_daily_offering") {
+            DailyOfferingCard(
+                dailyOfferingFlow = dailyOfferingFlow,
+                onUpdateDailyOffering = onUpdateDailyOffering
+            )
+        }
+
+        // Greeting + Primary CTA
         item(key = "today_youtube_study_card") {
             val studyOn = uiState.contentProtection.youtubeStudyModeEnabled
             val approvedCount = uiState.approvedYouTubeChannels.size
