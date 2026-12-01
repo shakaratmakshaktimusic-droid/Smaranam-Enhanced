@@ -118,7 +118,12 @@ class FreedomViewModel(application: Application) : AndroidViewModel(application)
     val isFetchingVerse: StateFlow<Boolean> = _isFetchingVerse.asStateFlow()
 
     private var verseOffset: Int = 0
+    // "all" means the complete curated scripture catalog; otherwise a family prefix.
     private var selectedScripturePrefix: String = scripturePrefixFor(_currentVerse.value.id)
+    private fun selectedScriptureRefs() =
+        KrishnaSmaranamCatalog.VEDABASE_108_REFS.filter {
+            selectedScripturePrefix == "all" || it.id.startsWith(selectedScripturePrefix)
+        }
     private var verseFetchJob: Job? = null
 
     private fun scripturePrefixFor(id: String): String = when {
@@ -135,10 +140,12 @@ class FreedomViewModel(application: Application) : AndroidViewModel(application)
      */
     fun selectScripture(prefix: String) {
         val normalized = when (prefix) {
-            "bg_", "sb_", "cc_", "noi_" -> prefix
+            "all", "bg_", "sb_", "cc_", "noi_" -> prefix
             else -> return
         }
-        val refs = KrishnaSmaranamCatalog.VEDABASE_108_REFS.filter { it.id.startsWith(normalized) }
+        val refs = KrishnaSmaranamCatalog.VEDABASE_108_REFS.filter {
+            normalized == "all" || it.id.startsWith(normalized)
+        }
         val target = refs.firstOrNull() ?: return
         selectedScripturePrefix = normalized
         verseOffset = 0
@@ -400,7 +407,7 @@ class FreedomViewModel(application: Application) : AndroidViewModel(application)
      */
     fun refreshDailyVerseIfNeeded() {
         val (todayKey, dayOfYear) = todayDateKeyAndDayOfYear()
-        val scriptureRefs = KrishnaSmaranamCatalog.VEDABASE_108_REFS.filter { it.id.startsWith(selectedScripturePrefix) }
+        val scriptureRefs = selectedScriptureRefs()
         val targetRef = scriptureRefs.getOrNull(Math.floorMod(verseOffset, scriptureRefs.size))
             ?: KrishnaSmaranamCatalog.refForDay(dayOfYear, verseOffset)
         val alreadyFetchedToday = fastStore.getLastDailyVerseDayKey() == todayKey &&
@@ -454,7 +461,8 @@ class FreedomViewModel(application: Application) : AndroidViewModel(application)
             }
         }
         // Never leak a verse from another scripture into the selected collection.
-        val selectedOfflinePool = offlinePool.filter { it.id.startsWith(selectedScripturePrefix) }
+        val selectedOfflinePool = if (selectedScripturePrefix == "all") offlinePool
+            else offlinePool.filter { it.id.startsWith(selectedScripturePrefix) }
         val instantFallback = offlinePool.firstOrNull { it.id == nextRef.id }
             ?: selectedOfflinePool.getOrNull(
                 Math.floorMod(dayOfYear + verseOffset, selectedOfflinePool.size.coerceAtLeast(1))
