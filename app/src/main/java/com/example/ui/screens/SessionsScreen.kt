@@ -190,17 +190,35 @@ fun SessionsScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Centered top title + ColorOS fluid sliding 3-way segmented pill
+            // Editorial page heading with a clear action hierarchy.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(horizontal = 22.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.Start
             ) {
                 Text(
+                    text = "YOUR FOCUS, BY DESIGN",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.6.sp
+                    ),
+                    color = g.devotionalGold
+                )
+                Spacer(Modifier.height(5.dp))
+                Text(
                     text = "Sessions",
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 27.sp
+                    ),
                     color = g.textPrimary
+                )
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    text = "Choose when to begin, how long to stay, and what to protect.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = g.textSecondary
                 )
                 Spacer(Modifier.height(16.dp))
                 GlassSegmentedControl(
