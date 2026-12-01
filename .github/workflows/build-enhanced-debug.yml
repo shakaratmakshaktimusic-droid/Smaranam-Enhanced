@@ -27,7 +27,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
-      - name: Generate temporary debug keystore
+      - name: Generate standard Android debug keystore
         run: |
           keytool -genkeypair -v \
             -keystore debug.keystore \
