@@ -202,7 +202,7 @@ fun SessionsScreen(
                     text = "YOUR FOCUS, BY DESIGN",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.6.sp
+                        letterSpacing = 1.6f.sp
                     ),
                     color = g.devotionalGold
                 )
