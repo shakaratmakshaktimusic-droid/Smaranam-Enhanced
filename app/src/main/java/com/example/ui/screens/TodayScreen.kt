@@ -617,6 +617,16 @@ private fun DailyVerseBannerCard(
     val verse by currentVerseFlow.collectAsStateWithLifecycle()
     val isFetching by isFetchingVerseFlow.collectAsStateWithLifecycle()
     var showFullVerse by remember { mutableStateOf(false) }
+    var selectedScriptureFilter by remember {
+        mutableStateOf(
+            when {
+                verse.id.startsWith("sb_") -> "sb_"
+                verse.id.startsWith("cc_") -> "cc_"
+                verse.id.startsWith("noi_") -> "noi_"
+                else -> "bg_"
+            }
+        )
+    }
 
     GlassCard(
         onClick = { showFullVerse = true },
@@ -675,10 +685,11 @@ private fun DailyVerseBannerCard(
         }
 
         var scriptureMenuExpanded by remember { mutableStateOf(false) }
-        val selectedScripture = when {
-            verse.id.startsWith("sb_") -> "Srimad Bhagavatam"
-            verse.id.startsWith("cc_") -> "Chaitanya Charitamrita"
-            verse.id.startsWith("noi_") -> "Sri Upadesamrita"
+        val selectedScripture = when (selectedScriptureFilter) {
+            "all" -> "All Scriptures"
+            "sb_" -> "Srimad Bhagavatam"
+            "cc_" -> "Chaitanya Charitamrita"
+            "noi_" -> "Sri Upadesamrita"
             else -> "Bhagavad Gita"
         }
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -702,6 +713,7 @@ private fun DailyVerseBannerCard(
                 onDismissRequest = { scriptureMenuExpanded = false }
             ) {
                 listOf(
+                    "all" to "All Scriptures",
                     "bg_" to "Bhagavad Gita",
                     "sb_" to "Srimad Bhagavatam",
                     "cc_" to "Chaitanya Charitamrita",
@@ -711,6 +723,7 @@ private fun DailyVerseBannerCard(
                         text = { Text(title) },
                         onClick = {
                             scriptureMenuExpanded = false
+                            selectedScriptureFilter = prefix
                             onSelectScripture(prefix)
                         },
                         modifier = Modifier.testTag("scripture_option_$prefix")
