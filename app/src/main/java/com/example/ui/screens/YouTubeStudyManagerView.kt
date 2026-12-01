@@ -155,11 +155,11 @@ fun YouTubeStudyManagerView(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "YouTube Study Mode",
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 21.sp),
                     color = g.textPrimary
                 )
                 Text(
-                    text = "Shared allowlist across YouTube, Morphe YT & ReVanced",
+                    text = "One verified channel allowlist across supported YouTube clients",
                     style = MaterialTheme.typography.bodySmall,
                     color = g.textSecondary
                 )
