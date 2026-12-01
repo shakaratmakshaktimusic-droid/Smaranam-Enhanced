@@ -221,24 +221,50 @@ fun TodayScreen(
 
         // Greeting + Primary CTA
         item(key = "today_greeting") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassCard(
+                elevated = true,
+                accentBorderColor = g.devotionalGold.copy(alpha = 0.42f),
+                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 22.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "A MOMENT TO RETURN",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.7.sp
+                        ),
+                        color = g.devotionalGold
+                    )
+                    PeacockFeatherEmblem(size = 22.dp, contentDesc = null)
+                }
+                Spacer(Modifier.height(12.dp))
                 Text(
                     text = greeting,
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontFamily = LoraFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 29.sp,
+                        lineHeight = 36.sp
+                    ),
                     color = g.textPrimary
                 )
+                Spacer(Modifier.height(7.dp))
                 Text(
                     text = if (activeSession != null) {
-                        "Your shield is active — stay steady in offered duty (BG 9.27)."
+                        "Your shield is active. Keep your attention with the work you've offered."
                     } else {
-                        "Offer your focus, study, and practical duty to Sri Krishna (BG 9.27)."
+                        "Bring your attention back to what matters. Offer your focus and daily work to Sri Krishna."
                     },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 23.sp),
                     color = g.textSecondary
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(18.dp))
                 GlassPillButton(
-                    text = if (activeSession != null) "Configure Sessions" else "Start a Session",
+                    text = if (activeSession != null) "Configure Sessions" else "Begin a Focus Session",
                     onClick = onStartSessionClick,
                     testTag = "today_start_session_button"
                 )
@@ -616,7 +642,7 @@ private fun DailyVerseBannerCard(
     GlassCard(
         onClick = { showFullVerse = true },
         accentBorderColor = g.devotionalGold.copy(alpha = 0.45f),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(horizontal = 22.dp, vertical = 20.dp),
         modifier = Modifier.testTag("today_daily_verse_card")
     ) {
         Row(
@@ -676,8 +702,8 @@ private fun DailyVerseBannerCard(
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontFamily = LoraFontFamily,
                     fontStyle = FontStyle.Italic,
-                    fontSize = 13.5.sp,
-                    lineHeight = 20.5.sp
+                    fontSize = 15.sp,
+                    lineHeight = 24.sp
                 ),
                 color = g.devotionalGold,
                 maxLines = 2,
@@ -694,8 +720,8 @@ private fun DailyVerseBannerCard(
             text = verse.englishTranslation,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontFamily = LoraFontFamily,
-                fontSize = 14.5.sp,
-                lineHeight = 22.sp
+                fontSize = 16.sp,
+                lineHeight = 26.sp
             ),
             color = g.textPrimary,
             maxLines = 3,
