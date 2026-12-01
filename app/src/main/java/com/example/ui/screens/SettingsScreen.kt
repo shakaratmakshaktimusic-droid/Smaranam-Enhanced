@@ -196,14 +196,27 @@ private fun SettingsRootView(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item(key = "settings_title") {
-            Box(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
+                verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Text(
+                    text = "MAKE SMARANAM YOURS",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp
+                    ),
+                    color = g.devotionalGold
+                )
+                Text(
                     text = "Settings",
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp),
                     color = g.textPrimary
+                )
+                Text(
+                    text = "Fine-tune protection, permissions, and the way the app feels.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = g.textSecondary
                 )
             }
         }
@@ -211,7 +224,7 @@ private fun SettingsRootView(
         item(key = "settings_configure") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Configure Freedom",
+                    text = "Your Smaranam",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = g.textPrimary
                 )
