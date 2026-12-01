@@ -3,6 +3,8 @@ name: Build Smaranam Enhanced Debug APK
 on:
   push:
     branches: [main, 'redesign/**']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
