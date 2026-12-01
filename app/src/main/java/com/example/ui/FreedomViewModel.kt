@@ -453,8 +453,20 @@ class FreedomViewModel(application: Application) : AndroidViewModel(application)
                 if (seen.add(v.id)) add(v)
             }
         }
+        // Never leak a verse from another scripture into the selected collection.
+        val selectedOfflinePool = offlinePool.filter { it.id.startsWith(selectedScripturePrefix) }
         val instantFallback = offlinePool.firstOrNull { it.id == nextRef.id }
-            ?: offlinePool[Math.floorMod(dayOfYear + verseOffset, offlinePool.size)]
+            ?: selectedOfflinePool.getOrNull(
+                Math.floorMod(dayOfYear + verseOffset, selectedOfflinePool.size.coerceAtLeast(1))
+            )
+            ?: DevotionalVerse(
+                id = nextRef.id,
+                citation = nextRef.citation,
+                vedabaseUrl = nextRef.vedabaseUrl,
+                pillar = nextRef.pillar,
+                sanskritIast = "",
+                englishTranslation = "Loading this verse from Vedabase…"
+            )
         _currentVerse.value = instantFallback
 
         // Best-effort online upgrade from vedabase.io (non-blocking, silent fallback)
