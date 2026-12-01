@@ -304,7 +304,7 @@ private fun FreedomBottomNavBar(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(horizontal = 18.dp, vertical = 12.dp)
     ) {
         Surface(
             shape = DockShape,
@@ -312,14 +312,14 @@ private fun FreedomBottomNavBar(
             shadowElevation = if (g.isDark) 4.dp else 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(66.dp)
+                .height(74.dp)
                 .clip(DockShape)
                 .border(rimBorder, DockShape)
         ) {
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(5.dp)
+                    .padding(6.dp)
             ) {
                 val tabWidth = maxWidth / tabs.size
                 val tabWidthPx = with(density) { tabWidth.toPx() }
@@ -338,7 +338,7 @@ private fun FreedomBottomNavBar(
                             translationX = animatedIndex * tabWidthPx
                         }
                         .clip(DockCapsuleShape)
-                        .background(g.primarySoft)
+                        .background(g.primaryAccent)
                 )
 
                 Row(
@@ -349,7 +349,7 @@ private fun FreedomBottomNavBar(
                         val selected = tab == currentTab
                         val interactionSource = remember { MutableInteractionSource() }
                         val contentColor by animateColorAsState(
-                            targetValue = if (selected) g.primaryAccent else g.textSecondary,
+                            targetValue = if (selected) g.onPrimaryAccent else g.textMuted,
                             animationSpec = tween(durationMillis = 150),
                             label = "dock_tint"
                         )
@@ -376,7 +376,7 @@ private fun FreedomBottomNavBar(
                                 imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
                                 contentDescription = tab.label,
                                 tint = contentColor,
-                                modifier = Modifier.size(22.dp)
+                                modifier = Modifier.size(if (selected) 23.dp else 21.dp)
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
