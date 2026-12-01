@@ -39,6 +39,8 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -110,6 +112,7 @@ fun TodayScreen(
     isFetchingVerseFlow: StateFlow<Boolean>,
     onUpdateDailyOffering: (String) -> Unit,
     onNextVerse: () -> Unit,
+    onSelectScripture: (String) -> Unit,
     onStartSessionClick: () -> Unit,
     onStopSession: () -> Unit,
     onExtendSession: (Int) -> Unit,
@@ -207,7 +210,8 @@ fun TodayScreen(
             DailyVerseBannerCard(
                 currentVerseFlow = currentVerseFlow,
                 isFetchingVerseFlow = isFetchingVerseFlow,
-                onNextVerse = onNextVerse
+                onNextVerse = onNextVerse,
+                onSelectScripture = onSelectScripture
             )
         }
 
@@ -604,7 +608,8 @@ private fun CollapsibleSectionHeader(
 private fun DailyVerseBannerCard(
     currentVerseFlow: StateFlow<DevotionalVerse>,
     isFetchingVerseFlow: StateFlow<Boolean>,
-    onNextVerse: () -> Unit
+    onNextVerse: () -> Unit,
+    onSelectScripture: (String) -> Unit
 ) {
     val g = FreedomGlass.colors
     val context = LocalContext.current
@@ -664,6 +669,51 @@ private fun DailyVerseBannerCard(
                         contentDescription = "Show another Vedabase verse",
                         tint = g.textSecondary,
                         modifier = Modifier.size(19.dp)
+                    )
+                }
+            }
+        }
+
+        var scriptureMenuExpanded by remember { mutableStateOf(false) }
+        val selectedScripture = when {
+            verse.id.startsWith("sb_") -> "Srimad Bhagavatam"
+            verse.id.startsWith("cc_") -> "Chaitanya Charitamrita"
+            verse.id.startsWith("noi_") -> "Sri Upadesamrita"
+            else -> "Bhagavad Gita"
+        }
+        Box(modifier = Modifier.fillMaxWidth()) {
+            TextButton(
+                onClick = { scriptureMenuExpanded = true },
+                modifier = Modifier.testTag("scripture_selector")
+            ) {
+                Text(
+                    text = "READING FROM  ·  $selectedScripture",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = g.primaryAccent
+                )
+                Icon(
+                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = "Choose scripture",
+                    tint = g.primaryAccent
+                )
+            }
+            DropdownMenu(
+                expanded = scriptureMenuExpanded,
+                onDismissRequest = { scriptureMenuExpanded = false }
+            ) {
+                listOf(
+                    "bg_" to "Bhagavad Gita",
+                    "sb_" to "Srimad Bhagavatam",
+                    "cc_" to "Chaitanya Charitamrita",
+                    "noi_" to "Sri Upadesamrita"
+                ).forEach { (prefix, title) ->
+                    DropdownMenuItem(
+                        text = { Text(title) },
+                        onClick = {
+                            scriptureMenuExpanded = false
+                            onSelectScripture(prefix)
+                        },
+                        modifier = Modifier.testTag("scripture_option_$prefix")
                     )
                 }
             }
