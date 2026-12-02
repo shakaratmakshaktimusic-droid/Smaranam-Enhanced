@@ -1,5 +1,7 @@
 package com.example.agent
 
+import kotlinx.coroutines.CancellationException
+
 /**
  * Small, deterministic execution loop. Planning can be powered by a hosted or
  * local model; tool execution and permission enforcement remain in app code.
@@ -26,6 +28,8 @@ class AgentOrchestrator(
 
         val plan = try {
             planner.createPlan(request.userText)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             return AgentRunResult.Failed("The assistant could not prepare a plan. Please try again.")
         }
@@ -36,22 +40,19 @@ class AgentOrchestrator(
             )
         }
 
-        val results = mutableListOf<AgentToolResult>()
+        if (plan.actions.map { it.id }.toSet().size != plan.actions.size) {
+            return AgentRunResult.Rejected("The plan contains duplicate action identifiers.")
+        }
+
+        // Preflight the entire plan before performing any side effects. This prevents
+        // an early read/write action from running when a later action needs approval.
+        val approvedActions = mutableListOf<Pair<AgentAction, AgentTool>>()
         for (action in plan.actions) {
             val tool = toolsById[action.toolId]
                 ?: return AgentRunResult.Rejected("The requested capability is not available.")
 
             when (val decision = AgentPolicy.evaluate(action, tool, request)) {
-                AgentPolicy.Decision.Allow -> {
-                    val result = try {
-                        tool.execute(action.input)
-                    } catch (_: Exception) {
-                        return AgentRunResult.Failed(
-                            "A requested action failed. No further actions were run."
-                        )
-                    }
-                    results += result
-                }
+                AgentPolicy.Decision.Allow -> approvedActions += action to tool
                 is AgentPolicy.Decision.RequireApproval -> {
                     return AgentRunResult.NeedsApproval(
                         assistantMessage = plan.assistantMessage,
@@ -63,6 +64,20 @@ class AgentOrchestrator(
                     return AgentRunResult.Rejected(decision.reason)
                 }
             }
+        }
+
+        val results = mutableListOf<AgentToolResult>()
+        for ((action, tool) in approvedActions) {
+            val result = try {
+                tool.execute(action.input)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return AgentRunResult.Failed(
+                    "A requested action failed. No further actions were run."
+                )
+            }
+            results += result
         }
 
         return AgentRunResult.Completed(plan.assistantMessage, results)
