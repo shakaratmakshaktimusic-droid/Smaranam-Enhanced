@@ -112,13 +112,16 @@
                 android:value="Monitors active focus sessions, displays live countdown notification, manages DND state, enforces multi-window/PiP blocking, and relocks expired Settings windows." />
         </service>
 
+        <!--
+            Session state and Room data live in credential-protected storage.
+            Recover after BOOT_COMPLETED (user unlock), not LOCKED_BOOT_COMPLETED:
+            this receiver is intentionally not direct-boot aware.
+        -->
         <receiver
             android:name=".blocker.FreedomSystemReceiver"
-            android:directBootAware="true"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
