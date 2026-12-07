@@ -477,6 +477,10 @@ class FreedomAccessibilityService : AccessibilityService() {
 
             when (action) {
                 Intent.ACTION_SCREEN_OFF -> {
+                    container.companionCore.onScreenStateChanged(
+                        interactive = false,
+                        elapsedRealtimeMs = nowElapsed
+                    )
                     mainHandler.removeCallbacks(visualRecheckRunnable)
                     mainHandler.removeCallbacks(delayedImageRecheckRunnable)
                     mainHandler.removeCallbacks(trailingContentRecheckRunnable)
@@ -507,6 +511,10 @@ class FreedomAccessibilityService : AccessibilityService() {
                 Intent.ACTION_SCREEN_ON,
                 Intent.ACTION_USER_PRESENT -> {
                     if (action == Intent.ACTION_SCREEN_ON || action == Intent.ACTION_USER_PRESENT) {
+                        container.companionCore.onScreenStateChanged(
+                            interactive = true,
+                            elapsedRealtimeMs = nowElapsed
+                        )
                         tabRevalidationState.onScreenLifecycleBoundary()
                         lastVisualContentKey = ""
                         delayedImageRecheckPendingKey = ""
@@ -700,6 +708,10 @@ class FreedomAccessibilityService : AccessibilityService() {
         val nowElapsed = SystemClock.elapsedRealtime()
 
         val isSessionActive = snapshot.isStillActive(nowWall, nowElapsed)
+        container.companionCore.onFocusSessionChanged(
+            active = isSessionActive,
+            elapsedRealtimeMs = nowElapsed
+        )
         val isStrictActive = isSessionActive && snapshot.strictMode
 
         // O(1) self-healing schedule wakeup: if a recurring/later schedule start or end
