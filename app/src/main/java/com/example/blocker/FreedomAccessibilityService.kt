@@ -2388,7 +2388,7 @@ class FreedomAccessibilityService : AccessibilityService() {
                 // Share only the semantic verdict with the companion coordinator. The query,
                 // URL, and inferred intent remain inside the deterministic protection pipeline.
                 semanticQueryEval?.let { evaluation ->
-                    container.companionCore.onProtectionEvaluated(
+                    val companionDecision = container.companionCore.onProtectionEvaluated(
                         signal = when (evaluation.verdict) {
                             AiVerdict.UNSAFE -> CompanionProtectionSignal.BLOCK_CONFIRMED
                             AiVerdict.SAFE -> CompanionProtectionSignal.SAFE_CONTENT
@@ -2396,6 +2396,9 @@ class FreedomAccessibilityService : AccessibilityService() {
                         },
                         elapsedRealtimeMs = SystemClock.elapsedRealtime()
                     )
+                    if (companionDecision.intervention != CompanionIntervention.NONE) {
+                        CompanionNudgeNotifier.show(this@FreedomAccessibilityService, companionDecision)
+                    }
                 }
                 val semanticAllowsBenignContext = semanticQueryEval != null &&
                     semanticQueryEval.verdict == AiVerdict.SAFE &&
@@ -3359,7 +3362,7 @@ class FreedomAccessibilityService : AccessibilityService() {
         // The companion receives only the final abstract protection outcome. It never receives
         // the inspected frame, accessibility text, page title, URL, or semantic input text.
         if (effectiveVerdict != AiVerdict.SAFE) {
-            container.companionCore.onProtectionEvaluated(
+            val companionDecision = container.companionCore.onProtectionEvaluated(
                 signal = if (effectiveVerdict == AiVerdict.UNSAFE) {
                     CompanionProtectionSignal.BLOCK_CONFIRMED
                 } else {
@@ -3367,6 +3370,9 @@ class FreedomAccessibilityService : AccessibilityService() {
                 },
                 elapsedRealtimeMs = nowElapsed
             )
+            if (companionDecision.intervention != CompanionIntervention.NONE) {
+                CompanionNudgeNotifier.show(this@FreedomAccessibilityService, companionDecision)
+            }
         }
 
         // Record perceptual fingerprint verdict in bounded RAM cache:
