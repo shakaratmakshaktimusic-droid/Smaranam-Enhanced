@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Smaranam Companion Lab</string>
+    <string name="app_name">Smaranam Enhanced</string>
 
     <!-- 4-Tab Navigation -->
     <string name="nav_today">Today</string>
@@ -10,10 +10,10 @@
     <string name="nav_companion">Companion</string>
 
     <!-- Accessibility, Notification Listener & Device Admin -->
-    <string name="accessibility_service_label">Smaranam Lab Focus Shield</string>
+    <string name="accessibility_service_label">Smaranam Enhanced Focus Shield</string>
     <string name="accessibility_service_description">Monitors active windows during Smaranam focus sessions to enforce your app allowlist, block distracting websites and in-app web links without a VPN, and protect Settings during Locked Mode.</string>
-    <string name="notification_listener_label">Smaranam Lab Notification Shield</string>
-    <string name="device_admin_label">Smaranam Lab Uninstall Protection</string>
+    <string name="notification_listener_label">Smaranam Enhanced Notification Shield</string>
+    <string name="device_admin_label">Smaranam Enhanced Uninstall Protection</string>
     <string name="device_admin_description">Prevents uninstalling Smaranam while Locked Mode is active. Smaranam requests zero wipe or lock policies.</string>
 
     <!-- Notifications -->
