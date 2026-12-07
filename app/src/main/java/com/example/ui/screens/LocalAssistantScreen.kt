@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -176,7 +175,7 @@ fun LocalAssistantScreen(
             ) {
                 Text("Read aloud")
             }
-            if (state.ready) {
+            if (true) {
                 TextButton(onClick = assistantViewModel::clearConversation, enabled = !state.busy) {
                     Text("New conversation")
                 }
@@ -254,7 +253,7 @@ fun LocalAssistantScreen(
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
-                modifier = Modifier.width(230.dp),
+                modifier = Modifier.weight(1f),
                 placeholder = { Text("Ask Smaranam…") },
                 maxLines = 4,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
