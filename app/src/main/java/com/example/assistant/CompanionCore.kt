@@ -145,10 +145,23 @@ class CompanionCore(
     fun onProtectionEvaluated(
         signal: CompanionProtectionSignal,
         elapsedRealtimeMs: Long
-    ) {
+    ): CompanionDecision {
         mutableContext.value = mutableContext.value.copy(lastProtectionSignal = signal)
         mutableEvents.tryEmit(
             CompanionEvent.ProtectionEvaluated(signal, elapsedRealtimeMs)
+        )
+
+        // A confirmed block can trigger one quiet follow-up, never one notification per frame.
+        // Uncertain results remain conservative inside the blocker and do not claim a block.
+        if (signal != CompanionProtectionSignal.BLOCK_CONFIRMED) return noAction()
+        val current = mutableContext.value
+        val last = current.lastInterventionAtElapsedMs
+        if (last > 0L && elapsedRealtimeMs - last < interventionCooldownMs) return noAction()
+        mutableContext.value = current.copy(lastInterventionAtElapsedMs = elapsedRealtimeMs)
+        return CompanionDecision(
+            CompanionIntervention.PROTECTION_FOLLOW_UP,
+            "PROTECTION_BLOCK_CONFIRMED",
+            0L
         )
     }
 
