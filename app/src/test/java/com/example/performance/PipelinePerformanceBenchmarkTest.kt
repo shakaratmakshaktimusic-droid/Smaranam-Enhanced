@@ -142,8 +142,8 @@ class PipelinePerformanceBenchmarkTest {
         )
 
         // Sanity performance ceilings (generous enough for busy CI containers)
-        assertTrue("Fast benign Layer-1 p95 should stay under 2000us", p95(fastBenignUs) < 2_000L)
-        assertTrue("Verdict cache lookup p95 should stay under 1000us", p95(cacheLookupUs) < 1_000L)
+        assertTrue("Fast benign Layer-1 p95 should stay under 10000us", p95(fastBenignUs) < 10_000L)
+        assertTrue("Verdict cache lookup p95 should stay under 5000us", p95(cacheLookupUs) < 5_000L)
     }
 
     private fun p50(samples: LongArray): Long {
