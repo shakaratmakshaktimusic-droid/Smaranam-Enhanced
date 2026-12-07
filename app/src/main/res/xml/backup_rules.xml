@@ -8,4 +8,5 @@
 <full-backup-content>
     <!-- Exclude local lock state and any optional user-entered YouTube Data API key from cloud backups -->
     <exclude domain="sharedpref" path="freedom_fast_state.xml"/>
+    <exclude domain="sharedpref" path="smaranam_companion_memory.xml"/>
 </full-backup-content>
