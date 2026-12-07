@@ -65,8 +65,17 @@ class LocalVoiceController(context: Context) {
         }
 
         stopListening()
-        recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(appContext).apply {
-            setRecognitionListener(object : RecognitionListener {
+        return try {
+            val activeRecognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(appContext)
+            recognizer = activeRecognizer
+            activeRecognizer.setRecognitionListener(object : RecognitionListener {
+                private fun releaseIfCurrent() {
+                    if (recognizer === activeRecognizer) {
+                        recognizer = null
+                        runCatching { activeRecognizer.destroy() }
+                    }
+                }
+
                 override fun onReadyForSpeech(params: android.os.Bundle?) = Unit
                 override fun onBeginningOfSpeech() = Unit
                 override fun onRmsChanged(rmsdB: Float) = Unit
@@ -76,7 +85,8 @@ class LocalVoiceController(context: Context) {
                 override fun onPartialResults(partialResults: android.os.Bundle?) = Unit
 
                 override fun onError(error: Int) {
-                    onFailure("Speech recognition stopped (code $error).")
+                    releaseIfCurrent()
+                    onFailure("Speech recognition stopped (code $error). Please try again.")
                 }
 
                 override fun onResults(results: android.os.Bundle?) {
@@ -84,6 +94,7 @@ class LocalVoiceController(context: Context) {
                         ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                         ?.firstOrNull()
                         .orEmpty()
+                    releaseIfCurrent()
                     if (phrase.isNotBlank()) onResult(phrase)
                     else onFailure("I couldn't hear a clear phrase. Please try again.")
                 }
@@ -94,9 +105,16 @@ class LocalVoiceController(context: Context) {
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             }
-            startListening(intent)
+            activeRecognizer.startListening(intent)
+            true
+        } catch (error: Exception) {
+            stopListening()
+            onFailure(
+                if (error is SecurityException) "Microphone access was denied by Android."
+                else "On-device speech recognition could not start. Please try again."
+            )
+            false
         }
-        return true
     }
 
     fun stopListening() {
