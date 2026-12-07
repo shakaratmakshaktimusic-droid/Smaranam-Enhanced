@@ -118,7 +118,7 @@ class CompanionMemoryRepository(context: Context) {
         val memories = readAll()
         val kept = memories.filterNot { memory ->
             val memoryTerms = tokenize(normalize(memory.text)).toSet()
-            terms.any { it in memoryTerms }
+            terms.all { it in memoryTerms }
         }
         val removed = memories.size - kept.size
         if (removed > 0) writeAll(kept)
