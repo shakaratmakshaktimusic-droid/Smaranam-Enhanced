@@ -62,4 +62,17 @@ class CompanionIntelligenceTest {
         )
         assertTrue(result.isFailure)
     }
+    @Test
+    fun explicitDeviceAwarenessUsesCoarseContextCapability() {
+        val plan = CompanionToolRouter().plan("What are you aware of on my phone?")
+        assertTrue(plan is CompanionPlan.UseCapability)
+        assertEquals(CompanionCapability.DEVICE_CONTEXT, (plan as CompanionPlan.UseCapability).capability)
+    }
+
+    @Test
+    fun explicitProtectionStatusUsesProtectionExplanationCapability() {
+        val plan = CompanionToolRouter().plan("What is my protection status?")
+        assertTrue(plan is CompanionPlan.UseCapability)
+        assertEquals(CompanionCapability.PROTECTION_EXPLANATION, (plan as CompanionPlan.UseCapability).capability)
+    }
 }
