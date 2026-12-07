@@ -50,10 +50,10 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest --no-daemon
       - name: Build installable debug APK
         id: debug_apk
-        if: ${{ !cancelled() }}
+        if: ${{ success() && !cancelled() }}
         run: ./gradlew :app:assembleDebug --no-daemon
       - name: Upload debug APK for device testing
-        if: ${{ !cancelled() && steps.debug_apk.outcome == 'success' }}
+        if: ${{ success() && !cancelled() && steps.debug_apk.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: smaranam-enhanced-debug-apk
