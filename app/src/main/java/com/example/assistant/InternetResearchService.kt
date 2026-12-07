@@ -46,6 +46,25 @@ class InternetResearchService(
             )
         }
 
+    fun formatResults(response: InternetResearchResponse): String {
+        if (response.results.isEmpty()) {
+            return "The search request reached the provider, but I couldn't extract any usable results. The provider may have changed its page format or limited the request. I won't invent results."
+        }
+        return buildString {
+            appendLine("Web search results for: ${response.query}")
+            appendLine("Search provider: DuckDuckGo · ${response.results.size} results")
+            response.results.forEachIndexed { index, hit ->
+                appendLine()
+                appendLine("${index + 1}. ${hit.title}")
+                if (hit.snippet.isNotBlank()) appendLine(hit.snippet)
+                appendLine("Source: ${hit.domain}")
+                appendLine("URL: ${hit.url}")
+            }
+            appendLine()
+            append("These are search-result excerpts. Full pages have not yet been independently opened or verified.")
+        }
+    }
+
     companion object {
         const val DEFAULT_LIMIT = 5
         const val MAX_LIMIT = 8
