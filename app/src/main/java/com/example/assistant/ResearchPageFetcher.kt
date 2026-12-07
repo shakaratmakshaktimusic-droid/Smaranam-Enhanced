@@ -54,13 +54,13 @@ class ResearchPageFetcher(
         private const val MAX_TITLE_CHARS = 180
         private val TITLE_REGEX = Regex("""(?is)<title[^>]*>(.*?)</title>""")
         private val REMOVE_BLOCKS_REGEX = Regex(
-            """(?is)<(script|style|noscript|svg|nav|footer|header|aside|form)[^>]*>.*?</\\1>"""
+            """(?is)<(script|style|noscript|svg|nav|footer|header|aside|form)[^>]*>.*?</\1>"""
         )
-        private val BREAK_REGEX = Regex("""(?i)<br\\s*/?>|</(?:p|div|li|h[1-6]|section|article)>""")
+        private val BREAK_REGEX = Regex("""(?i)<br\s*/?>|</(?:p|div|li|h[1-6]|section|article)>""")
         private val TAG_REGEX = Regex("""<[^>]+>""")
-        private val SPACE_REGEX = Regex("""[ \\t]+""")
-        private val MANY_LINES_REGEX = Regex("""\\n{3,}""")
-        private val NUMERIC_ENTITY_REGEX = Regex("""&#(\\d+);""")
+        private val SPACE_REGEX = Regex("""[ \t]+""")
+        private val MANY_LINES_REGEX = Regex("""\n{3,}""")
+        private val NUMERIC_ENTITY_REGEX = Regex("""&#(\d+);""")
         private val HEX_ENTITY_REGEX = Regex("""&#x([0-9a-fA-F]+);""")
 
         fun extractReadableText(html: String): String {
@@ -68,14 +68,14 @@ class ResearchPageFetcher(
             val bounded = html.take(MAX_HTML_CHARS)
                 .replace(Regex("""(?is)<!--.*?-->"""), "")
                 .replace(REMOVE_BLOCKS_REGEX, " ")
-                .replace(BREAK_REGEX, "\\n")
+                .replace(BREAK_REGEX, "\n")
                 .replace(TAG_REGEX, " ")
                 .let(::decodeEntities)
             return bounded.lines()
                 .map { it.replace(SPACE_REGEX, " ").trim() }
                 .filter { it.length >= 18 }
-                .joinToString("\\n")
-                .replace(MANY_LINES_REGEX, "\\n\\n")
+                .joinToString("\n")
+                .replace(MANY_LINES_REGEX, "\n\n")
                 .take(MAX_EXTRACTED_CHARS)
         }
 
