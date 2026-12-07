@@ -34,7 +34,8 @@ data class CompanionSafeContext(
     val activeProtection: Boolean? = null,
     val localeTag: String? = null,
     val screenInteractive: Boolean? = null,
-    val focusSessionActive: Boolean? = null
+    val focusSessionActive: Boolean? = null,
+    val relevantMemories: List<String> = emptyList()
 )
 
 sealed interface CompanionPlan {
@@ -143,6 +144,10 @@ class CompanionIntelligence(
         appendLine("Screen interactive: ${request.context.screenInteractive ?: "unknown"}")
         appendLine("Focus session active: ${request.context.focusSessionActive ?: "unknown"}")
         request.context.localeTag?.let { appendLine("Locale: ${it.take(32)}") }
+        if (request.context.relevantMemories.isNotEmpty()) {
+            appendLine("User-approved local memories (use only when relevant):")
+            request.context.relevantMemories.take(3).forEach { appendLine("- ${it.take(240)}") }
+        }
         appendLine("Recent conversation:")
         request.recentConversation.takeLast(maxHistoryTurns).forEach { turn ->
             appendLine("${turn.role.name}: ${turn.text.take(MAX_TURN_CHARS)}")
