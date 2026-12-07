@@ -9,10 +9,12 @@
         <exclude domain="sharedpref" path="freedom_fast_state.xml"/>
             <exclude domain="sharedpref" path="smaranam_companion_memory.xml"/>
             <exclude domain="sharedpref" path="smaranam_companion_learning.xml"/>
+            <exclude domain="sharedpref" path="smaranam_scripture_cache.xml"/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="freedom_fast_state.xml"/>
             <exclude domain="sharedpref" path="smaranam_companion_memory.xml"/>
             <exclude domain="sharedpref" path="smaranam_companion_learning.xml"/>
+            <exclude domain="sharedpref" path="smaranam_scripture_cache.xml"/>
     </device-transfer>
 </data-extraction-rules>

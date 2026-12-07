@@ -57,6 +57,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
     private var nextMessageId = 1L
     private val toolRouter = CompanionToolRouter()
     private val scriptureKnowledge = ScriptureKnowledgeEngine()
+    private val scriptureVerseCache = ScriptureVerseCache(application)
     private val memoryRepository = CompanionMemoryRepository(application)
     private val feedbackRepository = CompanionFeedbackRepository(application)
     private val internetResearchService = InternetResearchService()
@@ -341,7 +342,10 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
             }
             modelScope.launch {
                 try {
-                    val liveVerse = VedabaseVerseService().fetchLiveVerse(canonicalReference)
+                    val cachedVerse = scriptureVerseCache.find(canonicalReference)
+                    val liveVerse = cachedVerse ?: VedabaseVerseService()
+                        .fetchLiveVerse(canonicalReference)
+                        ?.also(scriptureVerseCache::save)
                     val answer = liveVerse?.let(scriptureKnowledge::formatRetrievedVerse)
                         ?: "I found the exact reference in Smaranam's curated 108-reference catalog, but Vedabase could not be reached and this passage is not in the currently installed offline text bank. I won't invent its Sanskrit or translation. Please connect to the internet and try again.\nSource: ${canonicalReference.vedabaseUrl}"
                     _state.update { current ->
