@@ -18,13 +18,13 @@ This milestone establishes the system-wide verification contract. Ordinary bugs 
 |---|---|
 | Companion memory | Maximum 48 notes, maximum 240 characters each |
 | Search | Maximum 240-character query, 5 default results, 8 hard maximum |
-| Search response | Bounded response body; short connect/read timeouts |
+| Search response | Bounded response body; short connect/read timeouts |\n| Page inspection | Maximum 3 pages per request, HTTPS-only redirects, 512 KB HTML cap and 6,000 extracted characters per page |
 | Conversation model | Downloaded separately to app-private storage; not packaged in the APK |
 | Protection retry | Coalesced, non-resetting recheck gates |
 | UI | Network, model inference and image inference must not run on the main thread |
 | Cloud data | No private screen or browsing context |
 
-The limits above are implementation caps, not measured device performance claims.
+The limits above are implementation caps, not measured device performance claims. Continuous learning initially means compact user-approved memory and retrieval/adaptation, not neural-weight retraining. Memory is capped at roughly 12 KB of note text before small metadata overhead; it does not store whole conversations.
 
 ## Consolidated verification matrix
 
