@@ -1,17 +1,29 @@
-# Smaranam
+# Smaranam Enhanced
 
-The original Smaranam Android application, restored from its 2.1.4 foundation.
+Smaranam Enhanced is the isolated development workspace for the Smaranam companion and protection system. The production Smaranam repository is not modified by this branch.
 
-## Identity
-- Android application ID: `com.aistudio.aicontentguard.qvzmxr`
+## Development identity
+- Android application ID: `com.aistudio.aicontentguard.qvzmxr.companionlab`
 - Android namespace: `com.example`
-- Restored baseline version: `2.1.4`
-- Original source: `shakaratmakshaktimusic-droid/Smaranam`, branch `restore/smaranam-2.1.4`
-- Development branch: `main`
+- Development version: `0.1.0-enhanced-dev`
+- Active working branch: `development/milestone-first`
+- The launcher label is **Smaranam Enhanced**.
 
 ## Product direction
-Smaranam remains the original Krishna-smaranam, focus-session, website/app protection and YouTube Study Mode application. Its original screens, devotional presentation, schedules, blocklists, session engine, browser protection, YouTube channel verification/synchronization and Vedabase scripture experience are the product foundation.
+Build one local-first Krishna-Smaranam companion that coordinates scripture knowledge, local intelligence, permitted device awareness, user-approved memory, explicit internet research, optional specialist AI and deterministic content protection.
 
-AI is an additive protection capability. It must not replace the original application with a generic content-guard product or redesign the existing app.
+The companion must not replace or weaken deterministic protection. It must not send screen captures, accessibility trees, raw URLs, page text, typed content or browsing history to cloud AI. Web searches are made only when the user explicitly asks, and only the submitted search query is sent to the search provider.
 
-Read [AI_INTEGRATION_SPEC.md](AI_INTEGRATION_SPEC.md) before changing AI code.
+## Development policy
+- Complete feature milestones before ordinary bug-polishing.
+- Record non-critical bugs for the consolidated stabilization phase.
+- Fix immediately only security, privacy, data-integrity or build-blocking problems.
+- Keep this development build separate from production until the user tests it and explicitly approves integration.
+- Model weights are downloaded separately; do not bundle a large conversational model into the APK.
+
+## Dashboard
+The development dashboard source is in `docs/dev-dashboard/index.html`. Its intended browser address is:
+
+`https://shakaratmakshaktimusic-droid.github.io/Smaranam-Enhanced/`
+
+The first GitHub Pages enablement still requires repository-owner permission. After Pages is enabled, dashboard updates deploy automatically from the active development branch.
