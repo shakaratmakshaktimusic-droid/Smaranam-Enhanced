@@ -53,22 +53,22 @@ class InternetResearchService(
         private const val MAX_RESPONSE_CHARS = 384_000
         private const val SEARCH_ENDPOINT = "https://html.duckduckgo.com/html/"
         private val RESULT_ANCHOR_REGEX = Regex(
-            """(?is)<a\\b[^>]*class=["'][^"']*result__a[^"']*["'][^>]*>.*?</a>"""
+            """(?is)<a\b[^>]*class=["'][^"']*result__a[^"']*["'][^>]*>.*?</a>"""
         )
         private val SNIPPET_REGEX = Regex(
             """(?is)<(?:a|div)[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>(.*?)</(?:a|div)>"""
         )
         private val HREF_REGEX = Regex("""(?is)href=["']([^"']+)["']""")
         private val TAG_REGEX = Regex("""<[^>]+>""")
-        private val SPACE_REGEX = Regex("""\\s+""")
-        private val ENTITY_REGEX = Regex("""&#(\\d+);""")
+        private val SPACE_REGEX = Regex("""\s+""")
+        private val ENTITY_REGEX = Regex("""&#(\d+);""")
         private val HEX_ENTITY_REGEX = Regex("""&#x([0-9a-fA-F]+);""")
 
         fun normalizeQuery(raw: String): String {
             val trimmed = raw.trim()
-                .replace(Regex("""(?i)^search the web for\\s+"""), "")
-                .replace(Regex("""(?i)^search online for\\s+"""), "")
-                .replace(Regex("""(?i)^look this up\\s*[:,]?\\s*"""), "")
+                .replace(Regex("""(?i)^search the web for\s+"""), "")
+                .replace(Regex("""(?i)^search online for\s+"""), "")
+                .replace(Regex("""(?i)^look this up\s*[:,]?\s*"""), "")
                 .trim()
             return trimmed.take(MAX_QUERY_CHARS)
         }
@@ -136,7 +136,7 @@ class InternetResearchService(
         }
 
         private fun cleanHtml(raw: String): String {
-            var value = raw.replace(Regex("""(?i)<br\\s*/?>"""), " ")
+            var value = raw.replace(Regex("""(?i)<br\s*/?>"""), " ")
                 .replace(TAG_REGEX, "")
                 .replace("&amp;", "&")
                 .replace("&quot;", "\"")
