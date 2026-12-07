@@ -46,12 +46,15 @@ class InternetResearchService(
             )
         }
 
-    fun formatResults(response: InternetResearchResponse): String {
+    fun formatResults(
+        response: InternetResearchResponse,
+        inspectedPages: List<InspectedResearchPage> = emptyList()
+    ): String {
         if (response.results.isEmpty()) {
             return "The search request reached the provider, but I couldn't extract any usable results. The provider may have changed its page format or limited the request. I won't invent results."
         }
         return buildString {
-            appendLine("Web search results for: ${response.query}")
+            appendLine("Web research for: ${response.query}")
             appendLine("Search provider: DuckDuckGo · ${response.results.size} results")
             response.results.forEachIndexed { index, hit ->
                 appendLine()
@@ -60,9 +63,44 @@ class InternetResearchService(
                 appendLine("Source: ${hit.domain}")
                 appendLine("URL: ${hit.url}")
             }
+            if (inspectedPages.isNotEmpty()) {
+                appendLine()
+                appendLine("Relevant extracted passages (verbatim excerpts):")
+                inspectedPages.forEachIndexed { index, page ->
+                    appendLine()
+                    appendLine("[${index + 1}] ${page.title} — ${page.domain}")
+                    val excerpts = selectRelevantSentences(response.query, page.extractedText)
+                    if (excerpts.isEmpty()) appendLine(page.extractedText.take(600))
+                    else excerpts.forEach { appendLine("“${it}”") }
+                    appendLine("Source: ${page.url}")
+                }
+            } else {
+                appendLine()
+                append("Search-result excerpts only; no full pages could be inspected.")
+                return@buildString
+            }
             appendLine()
-            append("These are search-result excerpts. Full pages have not yet been independently opened or verified.")
+            append("The passages above are extracted source text, not generated quotations or verified commentary. Check the linked sources for full context.")
         }
+    }
+
+    private fun selectRelevantSentences(query: String, text: String): List<String> {
+        val terms = TOKEN_REGEX.findAll(query.lowercase())
+            .map { it.value }
+            .filter { it.length > 2 && it !in STOP_WORDS }
+            .toSet()
+        if (terms.isEmpty()) return emptyList()
+        return SENTENCE_SPLIT_REGEX.split(text)
+            .map { it.trim() }
+            .filter { it.length >= 45 }
+            .map { sentence ->
+                val tokens = TOKEN_REGEX.findAll(sentence.lowercase()).map { it.value }.toSet()
+                sentence to terms.intersect(tokens).size
+            }
+            .filter { it.second > 0 }
+            .sortedByDescending { it.second }
+            .take(2)
+            .map { it.first.take(MAX_EXCERPT_CHARS) }
     }
 
     companion object {
@@ -82,6 +120,10 @@ class InternetResearchService(
         private val SPACE_REGEX = Regex("""\s+""")
         private val ENTITY_REGEX = Regex("""&#(\d+);""")
         private val HEX_ENTITY_REGEX = Regex("""&#x([0-9a-fA-F]+);""")
+        private val TOKEN_REGEX = Regex("[a-z0-9]+")
+        private val SENTENCE_SPLIT_REGEX = Regex("""(?<=[.!?])\\s+|\\n+""")
+        private const val MAX_EXCERPT_CHARS = 600
+        private val STOP_WORDS = setOf("the", "and", "for", "with", "from", "that", "this", "what", "when", "where", "which", "about", "into", "your", "you")
 
         fun normalizeQuery(raw: String): String {
             val trimmed = raw.trim()
