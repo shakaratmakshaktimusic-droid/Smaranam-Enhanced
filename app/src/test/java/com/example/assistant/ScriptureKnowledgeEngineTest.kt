@@ -9,6 +9,18 @@ import org.junit.Test
 class ScriptureKnowledgeEngineTest {
     private val engine = ScriptureKnowledgeEngine()
 
+    @Test fun abbreviatedExactReferenceResolvesOnlyFromCuratedCatalog() {
+        val reference = engine.findCanonicalReference("BG 18.65")
+        assertEquals("bg_18_65", reference?.id)
+        assertEquals(null, engine.findCanonicalReference("BG 99.99"))
+    }
+
+    @Test fun allSupportedScriptureAbbreviationsResolveCanonicalReferences() {
+        assertEquals("sb_1_2_6", engine.findCanonicalReference("SB 1.2.6")?.id)
+        assertEquals("cc_madhya_22_113", engine.findCanonicalReference("CC Madhya 22.113")?.id)
+        assertEquals("noi_4", engine.findCanonicalReference("NOI 4")?.id)
+    }
+
     @Test fun exactBhagavadGitaReferenceReturnsOnlyMatchingVerse() {
         val results = engine.search("Bhagavad Gita 9.27")
         assertEquals(1, results.size)

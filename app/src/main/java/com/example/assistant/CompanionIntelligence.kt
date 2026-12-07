@@ -94,7 +94,8 @@ class CompanionToolRouter {
         val asksForScripture = listOf(
             "bhagavad gita", "srimad bhagavatam", "chaitanya charitamrita",
             "upadesamrita", "scripture", "shloka", "verse", "śloka"
-        ).any(normalized::contains)
+        ).any(normalized::contains) ||
+            Regex("""\b(?:bg|sb|cc|noi)\b""").containsMatchIn(normalized)
         if (asksForScripture) {
             return CompanionPlan.UseCapability(
                 CompanionCapability.SCRIPTURE_RETRIEVAL,

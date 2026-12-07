@@ -2,6 +2,7 @@ package com.example.assistant
 
 import android.app.Application
 import com.example.FreedomApplication
+import com.example.data.remote.VedabaseVerseService
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -303,13 +304,62 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
         }
 
         if (plan is CompanionPlan.UseCapability && plan.capability == CompanionCapability.SCRIPTURE_RETRIEVAL) {
-            val verifiedAnswer = scriptureKnowledge.formatVerifiedResults(scriptureKnowledge.search(text))
+            val offlineMatches = scriptureKnowledge.search(text)
+            if (offlineMatches.isNotEmpty()) {
+                val verifiedAnswer = scriptureKnowledge.formatVerifiedResults(offlineMatches)
+                _state.update {
+                    it.copy(
+                        error = null,
+                        messages = it.messages + userMessage +
+                            AssistantChatMessage(nextMessageId++, false, verifiedAnswer)
+                    )
+                }
+                return
+            }
+
+            val canonicalReference = scriptureKnowledge.findCanonicalReference(text)
+            if (canonicalReference == null) {
+                val unavailable = scriptureKnowledge.formatVerifiedResults(emptyList())
+                _state.update {
+                    it.copy(
+                        error = null,
+                        messages = it.messages + userMessage +
+                            AssistantChatMessage(nextMessageId++, false, unavailable)
+                    )
+                }
+                return
+            }
+
+            val assistantId = nextMessageId++
             _state.update {
                 it.copy(
+                    busy = true,
                     error = null,
                     messages = it.messages + userMessage +
-                        AssistantChatMessage(nextMessageId++, false, verifiedAnswer)
+                        AssistantChatMessage(assistantId, false, "Retrieving the requested canonical passage…")
                 )
+            }
+            modelScope.launch {
+                try {
+                    val liveVerse = VedabaseVerseService().fetchLiveVerse(canonicalReference)
+                    val answer = liveVerse?.let(scriptureKnowledge::formatRetrievedVerse)
+                        ?: "I found the exact reference in Smaranam's curated 108-reference catalog, but Vedabase could not be reached and this passage is not in the currently installed offline text bank. I won't invent its Sanskrit or translation. Please connect to the internet and try again.\nSource: ${canonicalReference.vedabaseUrl}"
+                    _state.update { current ->
+                        current.copy(messages = current.messages.map { message ->
+                            if (message.id == assistantId) message.copy(text = answer) else message
+                        })
+                    }
+                } catch (_: Exception) {
+                    _state.update { current ->
+                        current.copy(messages = current.messages.map { message ->
+                            if (message.id == assistantId) message.copy(
+                                text = "The canonical passage could not be retrieved. No quotation was generated.\nSource: ${canonicalReference.vedabaseUrl}"
+                            ) else message
+                        })
+                    }
+                } finally {
+                    _state.update { it.copy(busy = false) }
+                }
             }
             return
         }

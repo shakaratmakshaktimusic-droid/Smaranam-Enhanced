@@ -19,6 +19,25 @@ class CompanionIntelligenceTest {
     }
 
     @Test
+    fun localPromptIncludesOnlyMostRecentEightHistoryTurns() = runBlocking {
+        val model = FakeLocalModel()
+        val history = (1..12).map { index ->
+            CompanionTurn(
+                role = if (index % 2 == 0) CompanionTurn.Role.USER else CompanionTurn.Role.ASSISTANT,
+                text = "turn-$index"
+            )
+        }
+        CompanionIntelligence(model, maxHistoryTurns = 8).respond(
+            CompanionRequest(message = "current question", recentConversation = history)
+        ).getOrThrow()
+
+        val promptLines = model.lastPrompt.orEmpty().lines()
+        assertFalse(promptLines.any { it.endsWith("turn-1") })
+        assertTrue(promptLines.any { it.endsWith("turn-5") })
+        assertTrue(promptLines.any { it.endsWith("turn-12") })
+    }
+
+    @Test
     fun ordinaryQuestionUsesLocalModel() = runBlocking {
         val model = FakeLocalModel()
         val result = CompanionIntelligence(model).respond(
@@ -53,6 +72,15 @@ class CompanionIntelligenceTest {
             CompanionCapability.SCRIPTURE_RETRIEVAL,
             (plan as CompanionPlan.UseCapability).capability
         )
+    }
+
+    @Test
+    fun scriptureAbbreviationsRouteToVerifiedRetrieval() {
+        listOf("BG 9.27", "SB 1.2.6", "CC Madhya 22.113", "NOI 4").forEach { request ->
+            val plan = CompanionToolRouter().plan(request)
+            assertTrue(plan is CompanionPlan.UseCapability)
+            assertEquals(CompanionCapability.SCRIPTURE_RETRIEVAL, (plan as CompanionPlan.UseCapability).capability)
+        }
     }
 
     @Test

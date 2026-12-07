@@ -68,16 +68,52 @@ class ScriptureKnowledgeEngine(
         }
     }
 
-    private fun detectBook(query: String): ScriptureFilter? = when {
-        query.contains("bhagavad gita") || query.contains("bhagavadgita") ||
-            query == "gita" || query.startsWith("gita ") || query.contains(" bg ") -> ScriptureFilter.GITA
-        query.contains("srimad bhagavatam") || query.contains("bhagavatam") ||
-            query.contains("bhagavat") || query.contains(" sb ") -> ScriptureFilter.BHAGAVATAM
-        query.contains("chaitanya charitamrita") || query.contains("caitanya caritamrta") ||
-            query.contains("caitanya charitamrita") || query.contains(" cc ") -> ScriptureFilter.CHAITANYA
-        query.contains("upadesamrita") || query.contains("upadesamrta") ||
-            query.contains("noi ") || query == "noi" -> ScriptureFilter.UPADESAMRITA
-        else -> null
+    /** Formats one canonical passage fetched from a curated Vedabase reference. */
+    fun formatRetrievedVerse(verse: com.example.domain.DevotionalVerse): String = buildString {
+        appendLine("Retrieved from the verified Vedabase reference catalog:")
+        appendLine()
+        appendLine(verse.citation)
+        if (verse.sanskritIast.isNotBlank()) appendLine("IAST: ${verse.sanskritIast}")
+        appendLine("Translation: ${verse.englishTranslation}")
+        appendLine("Source: ${verse.vedabaseUrl}")
+        appendLine()
+        append("This passage was fetched from the canonical source. Please open the source for full context and commentary.")
+    }
+
+    private fun detectBook(query: String): ScriptureFilter? {
+        val tokens = TOKEN_REGEX.findAll(query).map { it.value }.toSet()
+        return when {
+            query.contains("bhagavad gita") || query.contains("bhagavadgita") ||
+                query == "gita" || query.startsWith("gita ") || "bg" in tokens -> ScriptureFilter.GITA
+            query.contains("srimad bhagavatam") || query.contains("bhagavatam") ||
+                query.contains("bhagavat") || "sb" in tokens -> ScriptureFilter.BHAGAVATAM
+            query.contains("chaitanya charitamrita") || query.contains("caitanya caritamrta") ||
+                query.contains("caitanya charitamrita") || "cc" in tokens -> ScriptureFilter.CHAITANYA
+            query.contains("upadesamrita") || query.contains("upadesamrta") ||
+                "noi" in tokens -> ScriptureFilter.UPADESAMRITA
+            else -> null
+        }
+    }
+
+    /**
+     * Resolves exact requests only against the curated 108-reference allowlist. This lets the
+     * assistant fetch an exact canonical passage online without accepting arbitrary URLs or
+     * inventing citations. Topic search remains limited to passages whose text is verified
+     * and actually present in the offline catalog.
+     */
+    fun findCanonicalReference(query: String): com.example.domain.VedabaseVerseRef? {
+        val normalized = normalize(query)
+        val book = detectBook(normalized) ?: return null
+        val requestedNumbers = NUMBER_REGEX.findAll(normalized).map { it.value }.toList()
+        if (requestedNumbers.isEmpty()) return null
+        return com.example.domain.KrishnaSmaranamCatalog.VEDABASE_108_REFS
+            .asSequence()
+            .filter { book.matches(it.id) }
+            .firstOrNull { reference ->
+                val citationNumbers = NUMBER_REGEX.findAll(normalize(reference.citation))
+                    .map { it.value }.toList()
+                citationNumbers == requestedNumbers
+            }
     }
 
     private fun tokenize(value: String): List<String> = TOKEN_REGEX.findAll(value).map { it.value }.toList()
