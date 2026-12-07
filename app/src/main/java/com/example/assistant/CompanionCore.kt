@@ -45,6 +45,16 @@ sealed interface CompanionEvent {
         val signal: CompanionProtectionSignal,
         val elapsedRealtimeMs: Long
     ) : CompanionEvent
+
+    data class ScreenStateChanged(
+        val interactive: Boolean,
+        val elapsedRealtimeMs: Long
+    ) : CompanionEvent
+
+    data class FocusSessionChanged(
+        val active: Boolean,
+        val elapsedRealtimeMs: Long
+    ) : CompanionEvent
 }
 
 data class CompanionContext(
@@ -53,7 +63,10 @@ data class CompanionContext(
     val activityStartedAtElapsedMs: Long = 0L,
     val lastInterventionAtElapsedMs: Long = 0L,
     val recentEntertainmentTransitions: Int = 0,
-    val lastProtectionSignal: CompanionProtectionSignal? = null
+    val lastProtectionSignal: CompanionProtectionSignal? = null,
+    val screenInteractive: Boolean? = null,
+    val focusSessionActive: Boolean? = null,
+    val lastAwarenessUpdateElapsedMs: Long = 0L
 )
 
 data class CompanionDecision(
@@ -142,6 +155,7 @@ class CompanionCore(
     @Synchronized
     fun evaluate(elapsedRealtimeMs: Long): CompanionDecision {
         val current = mutableContext.value
+        if (current.screenInteractive == false) return noAction()
         val startedAt = current.activityStartedAtElapsedMs
         if (startedAt <= 0L || elapsedRealtimeMs < startedAt) return noAction()
         val duration = elapsedRealtimeMs - startedAt
@@ -172,6 +186,28 @@ class CompanionCore(
         }
         mutableContext.value = current.copy(lastInterventionAtElapsedMs = elapsedRealtimeMs)
         return candidate
+    }
+
+    @Synchronized
+    fun onScreenStateChanged(interactive: Boolean, elapsedRealtimeMs: Long) {
+        val current = mutableContext.value
+        if (current.screenInteractive == interactive) return
+        mutableContext.value = current.copy(
+            screenInteractive = interactive,
+            lastAwarenessUpdateElapsedMs = elapsedRealtimeMs
+        )
+        mutableEvents.tryEmit(CompanionEvent.ScreenStateChanged(interactive, elapsedRealtimeMs))
+    }
+
+    @Synchronized
+    fun onFocusSessionChanged(active: Boolean, elapsedRealtimeMs: Long) {
+        val current = mutableContext.value
+        if (current.focusSessionActive == active) return
+        mutableContext.value = current.copy(
+            focusSessionActive = active,
+            lastAwarenessUpdateElapsedMs = elapsedRealtimeMs
+        )
+        mutableEvents.tryEmit(CompanionEvent.FocusSessionChanged(active, elapsedRealtimeMs))
     }
 
     @Synchronized
