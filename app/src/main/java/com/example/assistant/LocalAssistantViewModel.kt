@@ -182,7 +182,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
                 CompanionMemoryCommand.List -> {
                     val saved = memoryRepository.all().take(10)
                     if (saved.isEmpty()) "I don't have any user-approved local memories yet."
-                    else "Your user-approved local memories:\\n" + saved.mapIndexed { index, item -> "${index + 1}. ${item.text}" }.joinToString("\\n")
+                    else "Your user-approved local memories:\n" + saved.mapIndexed { index, item -> "${index + 1}. ${item.text}" }.joinToString("\\n")
                 }
                 CompanionMemoryCommand.ForgetAll -> {
                     memoryRepository.clearAll()
