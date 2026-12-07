@@ -2,6 +2,7 @@ package com.example.assistant
 
 import android.app.Application
 import com.example.FreedomApplication
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.ai.edge.litertlm.Backend
@@ -236,6 +237,17 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
         }
 
         val plan = toolRouter.plan(text)
+        if (plan is CompanionPlan.UseCapability && plan.capability == CompanionCapability.DEVICE_CONTEXT) {
+            val reply = formatPrivacySafeDeviceContext()
+            _state.update { it.copy(error = null, messages = it.messages + userMessage + AssistantChatMessage(nextMessageId++, false, reply)) }
+            return
+        }
+
+        if (plan is CompanionPlan.UseCapability && plan.capability == CompanionCapability.PROTECTION_EXPLANATION) {
+            val reply = formatPrivacySafeProtectionStatus()
+            _state.update { it.copy(error = null, messages = it.messages + userMessage + AssistantChatMessage(nextMessageId++, false, reply)) }
+            return
+        }
         if (plan is CompanionPlan.UseCapability && plan.capability == CompanionCapability.INTERNET_RESEARCH) {
             val assistantId = nextMessageId++
             _state.update {
@@ -379,6 +391,53 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
             } finally {
                 _state.update { it.copy(busy = false) }
             }
+        }
+    }
+
+    /** Reports coarse state only; no page text, URLs, accessibility nodes or images are exposed. */
+    private fun formatPrivacySafeDeviceContext(): String {
+        val appContainer = (getApplication<Application>() as? FreedomApplication)?.container
+            ?: return "Smaranam's device-awareness service is not available right now."
+        val context = appContainer.companionCore.context.value
+        val snapshot = appContainer.fastStore.readSnapshot()
+        val activeSession = snapshot.isStillActive(System.currentTimeMillis(), SystemClock.elapsedRealtime())
+        return buildString {
+            appendLine("Privacy-safe device awareness:")
+            appendLine("• Activity category: ${context.activityCategory.name.lowercase().replace('_', ' ')}")
+            appendLine("• Screen: ${when (context.screenInteractive) { true -> "on"; false -> "off"; null -> "unknown" }}")
+            appendLine("• Focus/blocking session: ${if (activeSession) "active" else "inactive"}")
+            if (activeSession) {
+                appendLine("• Active profile: ${snapshot.label}")
+                appendLine("• Strict mode: ${if (snapshot.strictMode) "on" else "off"}")
+            }
+            appendLine()
+            append("I receive only these coarse signals. I do not read or share your page text, typed content, screenshots, or raw browsing activity.")
+        }
+    }
+
+    /** Explains only the last abstract verdict; inspected content is not shared with chat. */
+    private fun formatPrivacySafeProtectionStatus(): String {
+        val appContainer = (getApplication<Application>() as? FreedomApplication)?.container
+            ?: return "Smaranam's protection status is not available in this chat right now."
+        val snapshot = appContainer.fastStore.readSnapshot()
+        val activeSession = snapshot.isStillActive(System.currentTimeMillis(), SystemClock.elapsedRealtime())
+        val lastSignal = appContainer.companionCore.context.value.lastProtectionSignal
+        val signalText = when (lastSignal) {
+            CompanionProtectionSignal.BLOCK_CONFIRMED -> "The most recent abstract evaluation confirmed a block."
+            CompanionProtectionSignal.BORDERLINE_UNCERTAIN -> "The most recent abstract evaluation was uncertain and requires conservative handling."
+            CompanionProtectionSignal.SAFE_CONTENT -> "The most recent abstract evaluation marked content as safe."
+            null -> "No protection evaluation has been reported to the companion during this app process."
+        }
+        return buildString {
+            appendLine("Smaranam protection status:")
+            appendLine("• Focus/blocking session: ${if (activeSession) "active" else "inactive"}")
+            if (activeSession) {
+                appendLine("• Profile: ${snapshot.label}")
+                appendLine("• Strict mode: ${if (snapshot.strictMode) "on" else "off"}")
+            }
+            appendLine("• Latest privacy-safe result: $signalText")
+            appendLine()
+            append("I cannot identify the exact page or item from this chat because the assistant is not given inspected text, URLs, screenshots, or accessibility content. The deterministic protection engine—not this assistant—makes blocking decisions.")
         }
     }
 
