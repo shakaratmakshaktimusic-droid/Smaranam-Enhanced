@@ -27,9 +27,42 @@ button{font:inherit;cursor:pointer}.shell{max-width:1080px;margin:auto;padding:2
 <article class="card span4"><span class="eyebrow">Intentional breaks</span><div class="metric">4</div><p>Demo occasions you paused and redirected attention</p></article>
 <article class="card span12"><h2>Weekly reflection</h2><div class="list"><div class="item"><b>What improved?</b><p>More consistent returns to planned activities.</p></div><div class="item"><b>What was difficult?</b><p>Late-night distraction. This is a pattern to understand, not a reason for shame.</p></div><div class="item"><b>One small next step</b><p>Keep the phone away during one chosen study or chanting period.</p></div></div><span class="demo">All figures and reflections are illustrative demo content</span></article></div></section>
 
-<section id="guidance" class="page"><div class="hero"><div class="eyebrow">Spiritual guidance</div><h1>Guidance for the moment you're in.</h1><p>Choose a situation to preview how Smaranam could select relevant, source-verified teachings.</p></div><article class="card"><h2>What are you facing?</h2><div id="situations"><button class="chip selected" data-s="distracted">Distracted</button><button class="chip" data-s="procrastinating">Procrastinating</button><button class="chip" data-s="discouraged">Discouraged</button><button class="chip" data-s="pride">Becoming proud</button><button class="chip" data-s="angry">Angry</button><button class="chip" data-s="progress">Making progress</button></div><div class="notice" id="guidanceText">A relevant teaching about bringing the wandering mind back, with a practical next step.</div><p class="source" id="guidanceSource">Bhagavad-gita 6.26 · Meaning summary</p><p id="guidanceAction">Try one small focused action now. Do not wait for motivation to become perfect.</p><div class="btnrow"><button class="btn primary" onclick="toast('Helpful feedback recorded in this demo.')">This helped</button><button class="btn" onclick="toast('Feedback saved for review; no rule changes automatically.')">Not relevant</button></div></article>
-<div class="grid" style="margin-top:14px"><article class="card span6"><h3>Srila Prabhupada</h3><p>Verified quotations and references will be drawn from approved books, lectures and transcripts.</p><span class="tag">Source library not connected yet</span></article><article class="card span6"><h3>Premanand Maharaj Ji</h3><p>Verified teachings and discourse references will be matched to the situation.</p><span class="tag">Source library not connected yet</span></article></div></section>
-
+<section id="companion" class="page">
+<div class="hero"><div class="eyebrow">Smaranam Companion</div><h1>A companion that comes to you.</h1><p>It notices meaningful patterns, offers a thoughtful nudge, and listens when you want to respond. No separate advice library to browse.</p></div>
+<div class="grid">
+<article class="card span8">
+<div class="row"><div><span class="eyebrow">Your conversation</span><h2 style="margin-top:5px">Talk to Smaranam</h2></div><span class="tag">Interactive demo</span></div>
+<div id="chat" style="display:grid;gap:10px;max-height:390px;overflow:auto;padding:10px 2px">
+<div style="max-width:88%;background:#263c30;border:1px solid #486252;padding:13px 15px;border-radius:4px 16px 16px 16px">Haribol. I'm here with you. I'll try to understand the situation before offering advice. What's on your mind?</div>
+</div>
+<div class="row" style="gap:8px;margin-top:12px">
+<input id="chatInput" placeholder="Type what you want to say…" style="flex:1;min-width:0;background:#0e1914;color:#f2f5ed;border:1px solid #3a5748;border-radius:12px;padding:12px;font:inherit">
+<button class="btn primary" id="sendChat">Send</button>
+</div>
+<div class="btnrow">
+<button class="btn" id="micBtn">🎙 Speak</button>
+<button class="btn ghost" id="voiceToggle">🔊 Voice replies: on</button>
+<span class="muted small" id="micStatus">Microphone starts only when you tap Speak.</span>
+</div>
+</article>
+<article class="card span4">
+<span class="eyebrow">Proactive companion</span><h2>It may reach out first</h2>
+<p>When a repeated pattern or meaningful progress is noticed, Smaranam can start a gentle conversation instead of waiting for you to open a guidance page.</p>
+<div class="item"><b>Possible nudge</b><p>“You've been switching away from your planned task repeatedly. Is something making it difficult to focus?”</p></div>
+<div class="item"><b>Possible encouragement</b><p>“You returned to your routine after a difficult moment. That effort matters.”</p></div>
+<span class="tag">Sample prompts only</span>
+</article>
+<article class="card span12">
+<div class="row"><h2>Try a companion moment</h2><span class="demo">Simulated activity · Not real monitoring</span></div>
+<p>These buttons demonstrate how the companion could initiate a relevant conversation from permitted, on-device activity signals.</p>
+<div class="btnrow"><button class="btn" onclick="companionNudge('distraction')">Simulate repeated distraction</button><button class="btn" onclick="companionNudge('progress')">Simulate genuine progress</button><button class="btn ghost" onclick="companionNudge('discouraged')">Simulate discouragement</button></div>
+</article>
+<article class="card span12">
+<h3>How it should understand your activity</h3>
+<p>It should consider context, patterns and your own explanations—not label one isolated action as good or bad. Its reflections should distinguish direct scriptural teachings, trusted acharya explanations and its own interpretation.</p>
+<div class="notice small">Real phone-wide understanding requires Android permissions and careful technical limits. Microphone access is user-initiated in this prototype; no background listening or recording occurs.</div>
+</article>
+</div></section>
 <section id="intelligence" class="page"><div class="hero"><div class="eyebrow">Smaranam Intelligence</div><h1>Learn quietly. Protect wisely.</h1><p>Research and improvement should not expose you to the content being researched.</p></div><div class="grid">
 <article class="card span6"><div class="row"><h2>Threat intelligence</h2><span class="tag">Silent by design</span></div><p>New threat patterns are researched privately and checked against existing protection.</p><div class="notice">No explicit previews, triggering links, names or curiosity-inducing descriptions.</div><p class="small">Prototype only · No live web research is running.</p></article>
 <article class="card span6"><h2>Learning review</h2><p>A feedback signal is evidence—not an automatic command.</p><div class="item"><b>Example: “Incorrectly blocked”</b><p>Recheck evidence, confidence and policy before considering a change.</p></div><span class="tag">No automatic weakening</span></article>
@@ -46,7 +79,7 @@ button{font:inherit;cursor:pointer}.shell{max-width:1080px;margin:auto;padding:2
 <nav class="nav" aria-label="Main navigation">
 <button class="active" data-page="home"><span class="ico">⌂</span><span class="label">Home</span></button>
 <button data-page="progress"><span class="ico">◷</span><span class="label">Progress</span></button>
-<button data-page="guidance"><span class="ico">✧</span><span class="label">Guidance</span></button>
+<button data-page="companion"><span class="ico">✧</span><span class="label">Companion</span></button>
 <button data-page="intelligence"><span class="ico">◎</span><span class="label">Intelligence</span></button>
 <button data-page="settings"><span class="ico">⚙</span><span class="label">Settings</span></button>
 </nav>
@@ -56,14 +89,15 @@ const pages=["home","progress","guidance","intelligence","settings"];
 function showPage(id){pages.forEach(p=>document.getElementById(p).classList.toggle("active",p===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 let toastTimer;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",2300)}
-const guidance={
-distracted:["Bring the wandering mind back patiently; returning is part of the practice.","Bhagavad-gita 6.26 · Meaning summary","Choose one task and give it five undivided minutes."],
-procrastinating:["Steady practice grows through sincere, repeated effort—not waiting for the perfect mood.","Bhagavad-gita 6.35 · Theme summary","Start with the smallest useful action for five minutes."],
-discouraged:["Do not turn a difficult moment into a judgement about your whole journey.","Supportive companion guidance · Not a quotation","Take one manageable step and seek support if you need it."],
-pride:["Remember that progress is an opportunity for gratitude and service, not superiority.","Gaudiya Vaishnava humility theme · Source review required","Acknowledge help you received and practise one quiet act of service."],
-angry:["Pause before acting; create space between the emotion and your next choice.","Bhagavad-gita 2.63 · Theme summary","Step away briefly, breathe, and respond only when calmer."],
-progress:["Recognise sincere effort with gratitude, then continue steadily without attachment to praise.","Bhagavad-gita 2.47 · Theme summary","Keep the routine sustainable and remember why it matters."]
-};
-document.querySelectorAll("#situations .chip").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#situations .chip").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");const g=guidance[b.dataset.s];document.getElementById("guidanceText").textContent=g[0];document.getElementById("guidanceSource").textContent=g[1];document.getElementById("guidanceAction").textContent=g[2]}));
+
+let voiceReplies=true;
+function addChat(text,who="companion"){const box=document.createElement("div");box.style.cssText=who==="user"?"justify-self:end;max-width:88%;background:#3a3424;border:1px solid #665536;padding:12px 15px;border-radius:16px 4px 16px 16px":"max-width:88%;background:#263c30;border:1px solid #486252;padding:12px 15px;border-radius:4px 16px 16px 16px";box.textContent=text;document.getElementById("chat").appendChild(box);document.getElementById("chat").scrollTop=99999}
+function companionReply(message){const m=message.toLowerCase();let reply="Thank you for telling me. Help me understand what was happening just before that. We can look at it calmly, without judging you.";if(/distract|phone|scroll|youtube|instagram|waste|procrastinat/.test(m))reply="It sounds like your attention got pulled away. Rather than blaming yourself, let's understand the trigger. Were you tired, avoiding a difficult task, or simply looking for a break? We can choose one small next step.";else if(/sad|low|discourag|hopeless|fail/.test(m))reply="I'm sorry this feels heavy. One difficult moment does not define your whole journey. Take a little pause. What is one manageable thing you can do now? You can also reach out to someone you trust.";else if(/chant|japa|krishna|prayer|bhakti/.test(m))reply="Let's support your sincere intention without turning practice into pressure. What would make it easier to return to your routine today?";else if(/angry|anger|fight/.test(m))reply="Before responding, give yourself a little space. What happened, and what response would reflect patience and respect?";else if(/good|completed|study|finished|progress/.test(m))reply="That's worth recognising. Notice the effort that helped you do it, and be grateful. Let's keep the next step sustainable rather than chasing perfection.";addChat(reply);if(voiceReplies&&"speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(reply);u.lang="en-IN";speechSynthesis.speak(u)}}
+function sendChat(){const input=document.getElementById("chatInput");const v=input.value.trim();if(!v)return;addChat(v,"user");input.value="";setTimeout(()=>companionReply(v),250)}
+document.getElementById("sendChat").addEventListener("click",sendChat);
+document.getElementById("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
+document.getElementById("voiceToggle").addEventListener("click",()=>{voiceReplies=!voiceReplies;document.getElementById("voiceToggle").textContent=voiceReplies?"🔊 Voice replies: on":"🔇 Voice replies: off";if(!voiceReplies&&"speechSynthesis"in window)speechSynthesis.cancel()});
+document.getElementById("micBtn").addEventListener("click",()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const status=document.getElementById("micStatus");if(!SR){status.textContent="Speech recognition isn't supported here. Please type instead.";return}const rec=new SR();rec.lang="en-IN";rec.interimResults=false;rec.maxAlternatives=1;status.textContent="Listening…";rec.onresult=e=>{document.getElementById("chatInput").value=e.results[0][0].transcript;status.textContent="Speech converted to text. Tap Send when ready."};rec.onerror=()=>status.textContent="Microphone unavailable or permission denied. You can type instead.";rec.onend=()=>{if(status.textContent==="Listening…")status.textContent="Listening stopped."};try{rec.start()}catch(e){status.textContent="Couldn't start microphone. Try again or type instead."}});
+function companionNudge(kind){let msg=kind==="distraction"?"I noticed a repeated pattern of switching away from your intended activity. Is something making it hard to focus right now?":kind==="progress"?"I noticed a positive step in your routine. Well done for returning to what matters. What helped you today?":"You seem to be having a difficult moment. Would it help to talk about what's going on, or would you prefer a small practical next step?";addChat(msg);if(voiceReplies&&"speechSynthesis"in window){const u=new SpeechSynthesisUtterance(msg);u.lang="en-IN";speechSynthesis.speak(u)}showPage("companion")}
 document.querySelectorAll(".switch").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("on")));
 </script></body></html>
