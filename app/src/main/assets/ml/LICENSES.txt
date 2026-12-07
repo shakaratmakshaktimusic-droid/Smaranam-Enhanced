@@ -1,0 +1,23 @@
+Smaranam On-Device ML Models — Third-Party Licenses & Attribution
+=================================================================
+
+All visual recognition runs 100% locally and offline on the user's device via
+Google AI Edge LiteRT. Zero screenshots or frames are uploaded or persisted.
+
+1. nsfw_explicit_int8.tflite
+   - Source: nipunru/nsfw-detector-android (AutoML Vision Edge INT8 quantized)
+   - License: MIT License
+   - Purpose: On-device explicit/nudity visual scoring (224x224 UINT8)
+
+2. blaze_face_short_range.tflite
+   - Source: Google MediaPipe Face Detector (BlazeFace Short-Range FP16)
+   - License: Apache License 2.0
+   - Purpose: On-device 6-keypoint face & mouth-proximity analysis for
+     clothed kissing and romantic/intimate physical interaction detection (128x128)
+
+3. scene_context_int8.tflite
+   - Source: Google MediaPipe Image Classifier (EfficientNet-Lite0 INT8)
+   - License: Apache License 2.0
+   - Purpose: On-device scene context classification for religious/devotional
+     artwork protection (temples, churches, mosques, altars, sculptures) and
+     suggestive/anime scene cues (224x224 UINT8)
