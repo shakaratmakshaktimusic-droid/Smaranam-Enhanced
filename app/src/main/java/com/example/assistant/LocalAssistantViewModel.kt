@@ -139,23 +139,27 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
         val cachePath = getApplication<Application>().cacheDir.absolutePath
         var gpuFailure: Exception? = null
 
+        var gpuEngine: Engine? = null
         try {
-            val gpuEngine = Engine(
+            gpuEngine = Engine(
                 EngineConfig(modelPath = modelPath, backend = Backend.GPU(), cacheDir = cachePath)
             )
             gpuEngine.initialize()
             return gpuEngine to "GPU"
         } catch (error: Exception) {
             gpuFailure = error
+            runCatching { gpuEngine?.close() }
         }
 
+        var cpuEngine: Engine? = null
         try {
-            val cpuEngine = Engine(
+            cpuEngine = Engine(
                 EngineConfig(modelPath = modelPath, backend = Backend.CPU(), cacheDir = cachePath)
             )
             cpuEngine.initialize()
             return cpuEngine to "CPU"
         } catch (cpuError: Exception) {
+            runCatching { cpuEngine?.close() }
             throw IllegalStateException(
                 "GPU and CPU initialization failed. GPU: ${gpuFailure?.message ?: "unavailable"}. CPU: ${cpuError.message ?: "unavailable"}.",
                 cpuError
