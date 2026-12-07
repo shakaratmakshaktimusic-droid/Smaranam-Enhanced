@@ -121,7 +121,7 @@ class InternetResearchService(
         private val ENTITY_REGEX = Regex("""&#(\d+);""")
         private val HEX_ENTITY_REGEX = Regex("""&#x([0-9a-fA-F]+);""")
         private val TOKEN_REGEX = Regex("[a-z0-9]+")
-        private val SENTENCE_SPLIT_REGEX = Regex("""(?<=[.!?])\\s+|\\n+""")
+        private val SENTENCE_SPLIT_REGEX = Regex("""(?<=[.!?])\s+|\n+""")
         private const val MAX_EXCERPT_CHARS = 600
         private val STOP_WORDS = setOf("the", "and", "for", "with", "from", "that", "this", "what", "when", "where", "which", "about", "into", "your", "you")
 
