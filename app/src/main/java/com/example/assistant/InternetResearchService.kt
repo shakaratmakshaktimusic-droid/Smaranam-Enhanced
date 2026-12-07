@@ -101,7 +101,8 @@ class InternetResearchService(
 
         private fun unwrapSearchUrl(rawHref: String): String? {
             val decoded = rawHref.replace("&amp;", "&")
-            val candidate = runCatching { URI(decoded) }.getOrNull() ?: return null
+            val absolute = if (decoded.startsWith("//")) "https:$decoded" else decoded
+            val candidate = runCatching { URI(absolute) }.getOrNull() ?: return null
             val host = candidate.host?.lowercase().orEmpty()
             if (host.contains("duckduckgo.com")) {
                 val encodedTarget = candidate.rawQuery.orEmpty()
@@ -113,11 +114,7 @@ class InternetResearchService(
                     URLDecoder.decode(encodedTarget, StandardCharsets.UTF_8.name())
                 }.getOrNull()
             }
-            return when {
-                decoded.startsWith("https://") -> decoded
-                decoded.startsWith("//") -> "https:$decoded"
-                else -> null
-            }
+            return if (absolute.startsWith("https://")) absolute else null
         }
 
         private fun isPublicHttps(uri: URI): Boolean {
