@@ -122,6 +122,10 @@ class ResearchPageFetcher(
                         currentUrl = next
                     } else {
                         if (status !in 200..299) return null
+                        val contentType = connection.contentType.orEmpty().lowercase()
+                        if (!contentType.contains("text/html") &&
+                            !contentType.contains("application/xhtml+xml")
+                        ) return null
                         val body = BufferedReader(
                             InputStreamReader(connection.inputStream, Charsets.UTF_8),
                             8 * 1024
@@ -154,7 +158,7 @@ internal object ResearchUrlSafety {
     fun isPublicHttps(rawUrl: String): Boolean {
         val uri = runCatching { URI(rawUrl) }.getOrNull() ?: return false
         if (!uri.scheme.equals("https", ignoreCase = true) || uri.userInfo != null) return false
-        val host = uri.host?.lowercase() ?: return false
+        val host = uri.host?.lowercase()?.removePrefix("[")?.removeSuffix("]") ?: return false
         if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false
         if (host == "::1" || host == "::" || host.startsWith("fc") ||
             host.startsWith("fd") || host.startsWith("fe80:")
