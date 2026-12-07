@@ -82,4 +82,22 @@ class CompanionCoreTest {
 
         assertEquals(1_000L, core.context.value.activityStartedAtElapsedMs)
     }
+    @Test
+    fun confirmedProtectionTriggersOneFollowUpWithinCooldown() {
+        val core = CompanionCore(interventionCooldownMs = 1_000L)
+        val first = core.onProtectionEvaluated(CompanionProtectionSignal.BLOCK_CONFIRMED, 5_000L)
+        val repeated = core.onProtectionEvaluated(CompanionProtectionSignal.BLOCK_CONFIRMED, 5_500L)
+        val afterCooldown = core.onProtectionEvaluated(CompanionProtectionSignal.BLOCK_CONFIRMED, 6_100L)
+
+        assertEquals(CompanionIntervention.PROTECTION_FOLLOW_UP, first.intervention)
+        assertEquals(CompanionIntervention.NONE, repeated.intervention)
+        assertEquals(CompanionIntervention.PROTECTION_FOLLOW_UP, afterCooldown.intervention)
+    }
+
+    @Test
+    fun uncertainProtectionDoesNotClaimConfirmedBlock() {
+        val core = CompanionCore()
+        val decision = core.onProtectionEvaluated(CompanionProtectionSignal.BORDERLINE_UNCERTAIN, 5_000L)
+        assertEquals(CompanionIntervention.NONE, decision.intervention)
+    }
 }
