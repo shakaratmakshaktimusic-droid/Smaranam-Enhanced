@@ -102,6 +102,18 @@ class CompanionToolRouter {
             )
         }
 
+        val asksForDeviceContext = listOf(
+            "device context", "what are you aware of", "what is happening on my phone",
+            "what app am i using", "am i in a focus session", "awareness status",
+            "current activity status", "what do you know about my current activity"
+        ).any(normalized::contains)
+        if (asksForDeviceContext) {
+            return CompanionPlan.UseCapability(
+                CompanionCapability.DEVICE_CONTEXT,
+                "The user explicitly asked for a privacy-safe device-context summary."
+            )
+        }
+
         val asksForProtection = listOf(
             "why was this blocked", "why did smaranam block",
             "protection status", "blocking status"
