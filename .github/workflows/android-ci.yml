@@ -10,6 +10,10 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: smaranam-enhanced-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
