@@ -56,6 +56,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
     private val toolRouter = CompanionToolRouter()
     private val scriptureKnowledge = ScriptureKnowledgeEngine()
     private val memoryRepository = CompanionMemoryRepository(application)
+    private val feedbackRepository = CompanionFeedbackRepository(application)
     private val internetResearchService = InternetResearchService()
     private val researchPageFetcher = ResearchPageFetcher()
 
@@ -171,6 +172,35 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
         if (text.isBlank() || !_state.value.ready || _state.value.busy) return
 
         val userMessage = AssistantChatMessage(nextMessageId++, true, text)
+        val userMessage = AssistantChatMessage(nextMessageId++, true, text)
+        val feedbackCommand = CompanionFeedbackCommandParser.parse(text)
+        if (feedbackCommand != null) {
+            val feedbackReply = when (feedbackCommand) {
+                is CompanionFeedbackCommand.SetStyle -> {
+                    feedbackRepository.setStyle(feedbackCommand.style)
+                    "I'll use ${feedbackCommand.style.displayName.lowercase()} answers in future replies. This preference is stored locally."
+                }
+                is CompanionFeedbackCommand.RecordFeedback -> {
+                    feedbackRepository.recordFeedback(feedbackCommand.helpful)
+                    if (feedbackCommand.helpful) "Thank you. I recorded that feedback locally."
+                    else "Thank you. I recorded that feedback locally; you can also tell me to be more concise or give more detail."
+                }
+                CompanionFeedbackCommand.ShowProfile -> feedbackRepository.formatProfile()
+                CompanionFeedbackCommand.Reset -> {
+                    feedbackRepository.reset()
+                    "Local learning preferences and feedback counts have been reset."
+                }
+            }
+            _state.update {
+                it.copy(
+                    error = null,
+                    messages = it.messages + userMessage +
+                        AssistantChatMessage(nextMessageId++, false, feedbackReply)
+                )
+            }
+            return
+        }
+
         val memoryCommand = CompanionMemoryCommandParser.parse(text)
         if (memoryCommand != null) {
             val memoryReply = when (memoryCommand) {
@@ -315,7 +345,8 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
                                 ?: CompanionActivityCategory.UNKNOWN,
                             screenInteractive = sharedContext?.screenInteractive,
                             focusSessionActive = sharedContext?.focusSessionActive,
-                            relevantMemories = memoryRepository.findRelevant(text).map { it.text }
+                            relevantMemories = memoryRepository.findRelevant(text).map { it.text },
+                            responseStylePreference = feedbackRepository.profile().responseStyle.instruction
                         )
                     )
                 ).getOrThrow()
