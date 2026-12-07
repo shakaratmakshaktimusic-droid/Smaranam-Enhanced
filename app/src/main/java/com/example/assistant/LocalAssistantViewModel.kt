@@ -169,7 +169,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
 
     fun sendMessage(rawText: String) {
         val text = rawText.trim().take(MAX_USER_MESSAGE_CHARS)
-        if (text.isBlank() || !_state.value.ready || _state.value.busy) return
+        if (text.isBlank() || _state.value.busy) return
 
         val userMessage = AssistantChatMessage(nextMessageId++, true, text)
         val feedbackCommand = CompanionFeedbackCommandParser.parse(text)
@@ -302,6 +302,21 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
                     error = null,
                     messages = it.messages + userMessage +
                         AssistantChatMessage(nextMessageId++, false, honestReply)
+                )
+            }
+            return
+        }
+
+        if (!_state.value.ready) {
+            _state.update {
+                it.copy(
+                    error = null,
+                    messages = it.messages + userMessage +
+                        AssistantChatMessage(
+                            nextMessageId++,
+                            false,
+                            "General questions need the optional on-device language model. You can still use verified offline scripture lookup, explicit web research, and local memory/preferences without downloading that model."
+                        )
                 )
             }
             return
