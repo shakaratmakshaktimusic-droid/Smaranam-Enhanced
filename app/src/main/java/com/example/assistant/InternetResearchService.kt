@@ -146,14 +146,14 @@ class InternetResearchService(
             val seen = HashSet<String>()
             return anchors.mapIndexedNotNull { anchorIndex, match ->
                 val anchor = match.value
-                val rawHref = HREF_REGEX.find(anchor)?.groupValues?.getOrNull(1) ?: return@mapNotNull null
+                val rawHref = HREF_REGEX.find(anchor)?.groupValues?.getOrNull(1) ?: return@mapIndexedNotNull null
                 val title = cleanHtml(anchor.substringAfter('>').substringBeforeLast("</a>"))
                     .take(MAX_TITLE_CHARS)
-                val url = unwrapSearchUrl(rawHref) ?: return@mapNotNull null
-                val uri = runCatching { URI(url) }.getOrNull() ?: return@mapNotNull null
-                val host = uri.host?.lowercase()?.removePrefix("www.") ?: return@mapNotNull null
+                val url = unwrapSearchUrl(rawHref) ?: return@mapIndexedNotNull null
+                val uri = runCatching { URI(url) }.getOrNull() ?: return@mapIndexedNotNull null
+                val host = uri.host?.lowercase()?.removePrefix("www.") ?: return@mapIndexedNotNull null
                 if (title.isBlank() || !isPublicHttps(uri) || !seen.add(uri.normalize().toString())) {
-                    return@mapNotNull null
+                    return@mapIndexedNotNull null
                 }
                 val snippet = snippets.getOrNull(anchorIndex).orEmpty()
                 InternetResearchHit(title, snippet, uri.normalize().toString(), host)
