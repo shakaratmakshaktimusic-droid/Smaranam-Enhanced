@@ -3,7 +3,6 @@ name: Smaranam Enhanced Android CI
 on:
   push:
     branches:
-      - main
       - development/milestone-first
   pull_request:
     branches:
