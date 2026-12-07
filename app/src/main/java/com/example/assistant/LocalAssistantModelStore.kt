@@ -37,6 +37,16 @@ class LocalAssistantModelStore(context: Context) {
             val response = connection.responseCode
             check(response in 200..299) { "Model download failed (HTTP $response)." }
 
+            // Hugging Face may redirect to its own CDN, but never permit an HTTP downgrade
+            // or an unexpected third-party host for executable model data.
+            val finalUri = runCatching { connection.url.toURI() }.getOrNull()
+                ?: throw IllegalStateException("The model download returned an invalid URL.")
+            val finalHost = finalUri.host?.lowercase().orEmpty()
+            check(finalUri.scheme.equals("https", ignoreCase = true) &&
+                (finalHost == "huggingface.co" || finalHost.endsWith(".huggingface.co") ||
+                    finalHost == "hf.co" || finalHost.endsWith(".hf.co"))
+            ) { "The model download redirected to an untrusted destination." }
+
             val expected = connection.contentLengthLong.coerceAtLeast(0L)
             if (expected > 0L) {
                 check(expected in MIN_MODEL_BYTES..MAX_MODEL_BYTES) {
@@ -51,6 +61,9 @@ class LocalAssistantModelStore(context: Context) {
                     while (true) {
                         val count = input.read(buffer)
                         if (count < 0) break
+                        check(downloaded + count <= MAX_MODEL_BYTES) {
+                            "The model exceeded the maximum allowed download size. Download cancelled."
+                        }
                         output.write(buffer, 0, count)
                         downloaded += count
                         onProgress(downloaded, expected)
@@ -66,12 +79,21 @@ class LocalAssistantModelStore(context: Context) {
                 check(downloaded == expected) { "Model download was incomplete. Please retry." }
             }
 
-            if (destination.exists()) destination.delete()
-            if (!partial.renameTo(destination)) {
-                partial.copyTo(destination, overwrite = true)
-                partial.delete()
+            // Keep an existing valid model until the new file has passed all size checks.
+            val backup = File(appContext.filesDir, "$MODEL_FILE_NAME.previous")
+            backup.delete()
+            val hadPrevious = destination.isFile && destination.renameTo(backup)
+            check(!destination.exists() || hadPrevious) {
+                "Could not safely replace the existing model file."
             }
-            check(destination.isFile) { "Could not save the downloaded model." }
+            if (!partial.renameTo(destination)) {
+                if (hadPrevious) backup.renameTo(destination)
+                throw IllegalStateException("Could not finalize the downloaded model.")
+            }
+            backup.delete()
+            check(destination.isFile && destination.length() == downloaded) {
+                "The saved model file failed its final integrity check."
+            }
             destination
         } catch (error: Throwable) {
             partial.delete()
