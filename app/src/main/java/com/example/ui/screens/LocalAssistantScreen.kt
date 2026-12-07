@@ -163,109 +163,109 @@ fun LocalAssistantScreen(
             }
         }
 
-        if (state.ready) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                val lastAnswer = state.messages.lastOrNull { !it.isUser }?.text.orEmpty()
-                TextButton(
-                    onClick = {
-                        voiceError = if (voiceController.speak(lastAnswer)) null
-                        else "No offline text-to-speech voice is installed. No online voice was used."
-                    },
-                    enabled = lastAnswer.isNotBlank() && !state.busy
-                ) {
-                    Text("Read aloud")
-                }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            val lastAnswer = state.messages.lastOrNull { !it.isUser }?.text.orEmpty()
+            TextButton(
+                onClick = {
+                    voiceError = if (voiceController.speak(lastAnswer)) null
+                    else "No offline text-to-speech voice is installed. No online voice was used."
+                },
+                enabled = lastAnswer.isNotBlank() && !state.busy
+            ) {
+                Text("Read aloud")
+            }
+            if (state.ready) {
                 TextButton(onClick = assistantViewModel::clearConversation, enabled = !state.busy) {
                     Text("New conversation")
                 }
             }
+        }
 
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth().height(280.dp),
-                state = listState,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                if (state.messages.isEmpty()) {
-                    item {
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().height(280.dp),
+            state = listState,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (state.messages.isEmpty()) {
+                item {
+                    Text(
+                        "Hare Krishna. Ask a question, request web research, or retrieve a verified scripture passage. General answers use the on-device model when installed.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            items(state.messages, key = { it.id }) { message ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (message.isUser) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            "Hare Krishna. Ask me a question. In this first version, answers are generated locally and I will tell you when I do not know.",
-                            style = MaterialTheme.typography.bodyLarge,
+                            text = if (message.isUser) "You" else "Smaranam",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    }
-                }
-                items(state.messages, key = { it.id }) { message ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (message.isUser) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surfaceVariant
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = message.text.ifBlank { if (state.busy) "Working…" else "" },
+                            style = MaterialTheme.typography.bodyMedium
                         )
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text(
-                                text = if (message.isUser) "You" else "Smaranam · Local AI",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = message.text.ifBlank { if (state.busy) "Thinking…" else "" },
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
                     }
                 }
             }
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it },
+                modifier = Modifier.width(230.dp),
+                placeholder = { Text("Ask Smaranam…") },
+                maxLines = 4,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = {
+                    assistantViewModel.sendMessage(input)
+                    input = ""
+                })
+            )
+            Button(
+                onClick = {
+                    if (voiceController.isOnDeviceRecognitionAvailable) {
+                        microphonePermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                    } else {
+                        voiceError = "On-device speech recognition is unavailable. No online fallback will be used."
+                    }
+                },
+                enabled = !state.busy
             ) {
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    modifier = Modifier.width(230.dp),
-                    placeholder = { Text("Ask Smaranam…") },
-                    maxLines = 4,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = {
-                        assistantViewModel.sendMessage(input)
-                        input = ""
-                    })
-                )
-                Button(
-                    onClick = {
-                        if (voiceController.isOnDeviceRecognitionAvailable) {
-                            microphonePermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
-                        } else {
-                            voiceError = "On-device speech recognition is unavailable. No online fallback will be used."
-                        }
-                    },
-                    enabled = !state.busy
-                ) {
-                    Text("Mic")
-                }
-                Button(
-                    onClick = {
-                        assistantViewModel.sendMessage(input)
-                        input = ""
-                    },
-                    enabled = input.isNotBlank() && !state.busy
-                ) {
-                    Text("Send")
-                }
+                Text("Mic")
             }
-            voiceError?.let { message ->
-                Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            Button(
+                onClick = {
+                    assistantViewModel.sendMessage(input)
+                    input = ""
+                },
+                enabled = input.isNotBlank() && !state.busy
+            ) {
+                Text("Send")
             }
-        } else {
-            Spacer(Modifier.height(16.dp))
+        }
+        voiceError?.let { message ->
+            Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+        if (!state.ready) {
             Text(
-                "The assistant is separate from Smaranam's existing visual-protection models. This language model is stored in app-private storage and is not included in the APK.",
+                "You can use scripture lookup, explicit web research, and local memory without downloading the 328 MiB language model. Download it only when you want general on-device AI answers.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
