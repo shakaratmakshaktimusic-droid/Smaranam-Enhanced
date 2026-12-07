@@ -233,7 +233,9 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
                         message = text,
                         context = CompanionSafeContext(
                             activityCategory = sharedContext?.activityCategory
-                                ?: CompanionActivityCategory.UNKNOWN
+                                ?: CompanionActivityCategory.UNKNOWN,
+                            screenInteractive = sharedContext?.screenInteractive,
+                            focusSessionActive = sharedContext?.focusSessionActive
                         )
                     )
                 ).getOrThrow()
