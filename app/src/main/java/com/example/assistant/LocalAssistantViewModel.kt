@@ -54,6 +54,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
     private var conversation: Conversation? = null
     private var nextMessageId = 1L
     private val toolRouter = CompanionToolRouter()
+    private val scriptureKnowledge = ScriptureKnowledgeEngine()
 
     private val _state = MutableStateFlow(
         LocalAssistantUiState(modelInstalled = modelStore.isInstalled)
@@ -168,12 +169,22 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
 
         val userMessage = AssistantChatMessage(nextMessageId++, true, text)
         val plan = toolRouter.plan(text)
+        if (plan is CompanionPlan.UseCapability && plan.capability == CompanionCapability.SCRIPTURE_RETRIEVAL) {
+            val verifiedAnswer = scriptureKnowledge.formatVerifiedResults(scriptureKnowledge.search(text))
+            _state.update {
+                it.copy(
+                    error = null,
+                    messages = it.messages + userMessage +
+                        AssistantChatMessage(nextMessageId++, false, verifiedAnswer)
+                )
+            }
+            return
+        }
+
         if (plan is CompanionPlan.UseCapability) {
             val honestReply = when (plan.capability) {
                 CompanionCapability.INTERNET_RESEARCH ->
                     "Online research is not connected yet, so I won't claim to have searched. I can answer from local knowledge or research can be added in a later milestone."
-                CompanionCapability.SCRIPTURE_RETRIEVAL ->
-                    "Verified scripture retrieval is not connected to this assistant yet. I won't invent a verse or quotation."
                 CompanionCapability.PROTECTION_EXPLANATION ->
                     "Protection-status explanations are not connected to this chat yet. Smaranam's deterministic protection system remains independent."
                 else -> "That capability is not connected yet."
