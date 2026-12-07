@@ -41,7 +41,7 @@ const stages=[
 ["5","Natural interaction","On-device voice controls added; device testing remains"],
 ["6","Spiritual knowledge","Offline verified scripture search added; unit tests and integration running"],
 ["7","Awareness and perception","Local screen state and focus-session context added; tests running"],
-["8","Memory and continuous learning","Next build stage: local memory and feedback adaptation"],
+["8","Memory and continuous learning","User-approved compact local memory, retrieval and deletion commands added; tests running"],
 ["9","Internet research","Next build stage: independent search and source synthesis"],
 ["10","Gemini specialist","Next build stage: optional specialist routing"],
 ["11","Reliability, privacy and performance","Dedicated stabilization phase after feature completion"],
@@ -49,7 +49,7 @@ const stages=[
 ["P1","Retry-safe protection","Non-resetting recheck gates added; full device verification later"],
 ["P2","Predictive preflight","Visible candidate scanning and bounded metadata prefetch added; full device verification later"]
 ];
-document.getElementById("milestones").innerHTML=stages.map((s,i)=>'<div class="row"><div><b>'+s[0]+'. '+s[1]+'</b><div class="small">'+s[2]+'</div></div><span class="small">'+(i<7?'IN PROGRESS':'PLANNED')+'</span></div>').join("");
+document.getElementById("milestones").innerHTML=stages.map((s,i)=>'<div class="row"><div><b>'+s[0]+'. '+s[1]+'</b><div class="small">'+s[2]+'</div></div><span class="small">'+(i<8?'IN PROGRESS':'PLANNED')+'</span></div>').join("");
 async function get(url){const r=await fetch(url,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw Error("GitHub API "+r.status);return r.json()}
 async function refresh(){
 document.getElementById("updated").textContent="Refreshing…";
