@@ -36,7 +36,8 @@ data class CompanionSafeContext(
     val localeTag: String? = null,
     val screenInteractive: Boolean? = null,
     val focusSessionActive: Boolean? = null,
-    val relevantMemories: List<String> = emptyList()
+    val relevantMemories: List<String> = emptyList(),
+    val responseStylePreference: String? = null
 )
 
 sealed interface CompanionPlan {
@@ -155,6 +156,9 @@ class CompanionIntelligence(
         appendLine("Screen interactive: ${request.context.screenInteractive ?: "unknown"}")
         appendLine("Focus session active: ${request.context.focusSessionActive ?: "unknown"}")
         request.context.localeTag?.let { appendLine("Locale: ${it.take(32)}") }
+        request.context.responseStylePreference?.take(80)?.let {
+            appendLine("User's explicit answer-style preference: $it")
+        }
         if (request.context.relevantMemories.isNotEmpty()) {
             appendLine("User-approved local memories (use only when relevant):")
             request.context.relevantMemories.take(3).forEach { appendLine("- ${it.take(240)}") }
