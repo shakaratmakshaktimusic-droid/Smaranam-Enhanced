@@ -35,7 +35,7 @@ class ExampleRobolectricTest {
     @Test
     fun appResources_matchSmaranamName() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertEquals("Smaranam Companion Lab", context.getString(R.string.app_name))
+        assertEquals("Smaranam Enhanced", context.getString(R.string.app_name))
     }
 
     @Test
