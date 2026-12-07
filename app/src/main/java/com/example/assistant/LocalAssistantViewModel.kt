@@ -55,6 +55,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
     private var nextMessageId = 1L
     private val toolRouter = CompanionToolRouter()
     private val scriptureKnowledge = ScriptureKnowledgeEngine()
+    private val memoryRepository = CompanionMemoryRepository(application)
 
     private val _state = MutableStateFlow(
         LocalAssistantUiState(modelInstalled = modelStore.isInstalled)
@@ -168,6 +169,41 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
         if (text.isBlank() || !_state.value.ready || _state.value.busy) return
 
         val userMessage = AssistantChatMessage(nextMessageId++, true, text)
+        val memoryCommand = CompanionMemoryCommandParser.parse(text)
+        if (memoryCommand != null) {
+            val memoryReply = when (memoryCommand) {
+                is CompanionMemoryCommand.Remember -> when (val result = memoryRepository.remember(memoryCommand.text)) {
+                    is CompanionMemorySaveResult.Saved ->
+                        "Saved locally on this device: ${result.memory.text}\nYou can ask what I remember or say \"forget <topic>\" to remove it."
+                    CompanionMemorySaveResult.Empty -> "Tell me what you'd like me to remember after the words 'remember that'."
+                    CompanionMemorySaveResult.TooLong -> "That note is too long. Local memories are limited to ${CompanionMemoryRepository.MAX_MEMORY_CHARS} characters."
+                    CompanionMemorySaveResult.SensitiveCredential -> "I won't store passwords, PINs, API keys, tokens or other credentials."
+                }
+                CompanionMemoryCommand.List -> {
+                    val saved = memoryRepository.all().take(10)
+                    if (saved.isEmpty()) "I don't have any user-approved local memories yet."
+                    else "Your user-approved local memories:\\n" + saved.mapIndexed { index, item -> "${index + 1}. ${item.text}" }.joinToString("\\n")
+                }
+                CompanionMemoryCommand.ForgetAll -> {
+                    memoryRepository.clearAll()
+                    "All local companion memories have been cleared from this app."
+                }
+                is CompanionMemoryCommand.ForgetMatching -> {
+                    val removed = memoryRepository.forgetMatching(memoryCommand.query)
+                    if (removed == 0) "I couldn't find a matching local memory to remove."
+                    else "Removed $removed matching local memory note(s)."
+                }
+            }
+            _state.update {
+                it.copy(
+                    error = null,
+                    messages = it.messages + userMessage +
+                        AssistantChatMessage(nextMessageId++, false, memoryReply)
+                )
+            }
+            return
+        }
+
         val plan = toolRouter.plan(text)
         if (plan is CompanionPlan.UseCapability && plan.capability == CompanionCapability.SCRIPTURE_RETRIEVAL) {
             val verifiedAnswer = scriptureKnowledge.formatVerifiedResults(scriptureKnowledge.search(text))
@@ -235,7 +271,8 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
                             activityCategory = sharedContext?.activityCategory
                                 ?: CompanionActivityCategory.UNKNOWN,
                             screenInteractive = sharedContext?.screenInteractive,
-                            focusSessionActive = sharedContext?.focusSessionActive
+                            focusSessionActive = sharedContext?.focusSessionActive,
+                            relevantMemories = memoryRepository.findRelevant(text).map { it.text }
                         )
                     )
                 ).getOrThrow()
