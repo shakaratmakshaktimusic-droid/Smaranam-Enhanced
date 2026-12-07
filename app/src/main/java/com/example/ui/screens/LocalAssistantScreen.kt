@@ -220,7 +220,7 @@ fun LocalAssistantScreen(
                         )
                         if (!message.isUser) {
                             val sourceLinks = remember(message.text) {
-                                Regex("""https://[^\\s<>"']+""")
+                                Regex("""https://[^\s<>"']+""")
                                     .findAll(message.text)
                                     .map { it.value.trimEnd('.', ',', ')', ']', '}') }
                                     .distinct()
