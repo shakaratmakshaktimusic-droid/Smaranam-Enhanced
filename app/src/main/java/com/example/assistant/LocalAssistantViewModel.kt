@@ -56,6 +56,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
     private val toolRouter = CompanionToolRouter()
     private val scriptureKnowledge = ScriptureKnowledgeEngine()
     private val memoryRepository = CompanionMemoryRepository(application)
+    private val internetResearchService = InternetResearchService()
 
     private val _state = MutableStateFlow(
         LocalAssistantUiState(modelInstalled = modelStore.isInstalled)
@@ -205,6 +206,44 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
         }
 
         val plan = toolRouter.plan(text)
+        if (plan is CompanionPlan.UseCapability && plan.capability == CompanionCapability.INTERNET_RESEARCH) {
+            val assistantId = nextMessageId++
+            _state.update {
+                it.copy(
+                    busy = true,
+                    error = null,
+                    messages = it.messages + userMessage +
+                        AssistantChatMessage(assistantId, false, "Searching the web for sources…")
+                )
+            }
+            modelScope.launch {
+                try {
+                    val report = internetResearchService.search(text)
+                    val answer = internetResearchService.formatResults(report)
+                    _state.update { current ->
+                        current.copy(
+                            messages = current.messages.map { message ->
+                                if (message.id == assistantId) message.copy(text = answer) else message
+                            }
+                        )
+                    }
+                } catch (error: Exception) {
+                    _state.update { current ->
+                        current.copy(
+                            messages = current.messages.map { message ->
+                                if (message.id == assistantId) {
+                                    message.copy(text = "I couldn't complete the web search. The provider may be unavailable or rate-limiting requests. I won't invent results.")
+                                } else message
+                            }
+                        )
+                    }
+                } finally {
+                    _state.update { it.copy(busy = false) }
+                }
+            }
+            return
+        }
+
         if (plan is CompanionPlan.UseCapability && plan.capability == CompanionCapability.SCRIPTURE_RETRIEVAL) {
             val verifiedAnswer = scriptureKnowledge.formatVerifiedResults(scriptureKnowledge.search(text))
             _state.update {
