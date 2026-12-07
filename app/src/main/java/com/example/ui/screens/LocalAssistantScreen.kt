@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -54,6 +55,7 @@ fun LocalAssistantScreen(
     var voiceError by rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val voiceController = remember(context) { LocalVoiceController(context) }
     val microphonePermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -216,6 +218,29 @@ fun LocalAssistantScreen(
                             text = message.text.ifBlank { if (state.busy) "Working…" else "" },
                             style = MaterialTheme.typography.bodyMedium
                         )
+                        if (!message.isUser) {
+                            val sourceLinks = remember(message.text) {
+                                Regex("""https://[^\\s<>"']+""")
+                                    .findAll(message.text)
+                                    .map { it.value.trimEnd('.', ',', ')', ']', '}') }
+                                    .distinct()
+                                    .filter { link ->
+                                        runCatching {
+                                            java.net.URI(link).let { uri ->
+                                                uri.scheme.equals("https", ignoreCase = true) &&
+                                                    !uri.host.isNullOrBlank() && uri.userInfo == null
+                                            }
+                                        }.getOrDefault(false)
+                                    }
+                                    .take(5)
+                                    .toList()
+                            }
+                            sourceLinks.forEachIndexed { index, link ->
+                                TextButton(onClick = { uriHandler.openUri(link) }) {
+                                    Text("Open source ${index + 1}")
+                                }
+                            }
+                        }
                     }
                 }
             }
