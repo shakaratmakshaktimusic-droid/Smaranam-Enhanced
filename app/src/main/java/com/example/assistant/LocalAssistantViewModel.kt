@@ -172,7 +172,6 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
         if (text.isBlank() || !_state.value.ready || _state.value.busy) return
 
         val userMessage = AssistantChatMessage(nextMessageId++, true, text)
-        val userMessage = AssistantChatMessage(nextMessageId++, true, text)
         val feedbackCommand = CompanionFeedbackCommandParser.parse(text)
         if (feedbackCommand != null) {
             val feedbackReply = when (feedbackCommand) {
