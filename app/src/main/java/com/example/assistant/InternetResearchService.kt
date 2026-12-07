@@ -30,7 +30,7 @@ data class InternetResearchResponse(
  */
 class InternetResearchService(
     private val httpGet: (String) -> String? = ::defaultHttpGet,
-    private val clock: () -> Long = System::currentTimeMillis
+    private val clock: () -> Long = { System.currentTimeMillis() }
 ) {
     suspend fun search(rawQuery: String, limit: Int = DEFAULT_LIMIT): InternetResearchResponse =
         withContext(Dispatchers.IO) {
@@ -102,7 +102,7 @@ class InternetResearchService(
             }.toList()
 
             val seen = HashSet<String>()
-            return anchors.mapNotNull { match ->
+            return anchors.mapIndexedNotNull { anchorIndex, match ->
                 val anchor = match.value
                 val rawHref = HREF_REGEX.find(anchor)?.groupValues?.getOrNull(1) ?: return@mapNotNull null
                 val title = cleanHtml(anchor.substringAfter('>').substringBeforeLast("</a>"))
@@ -113,14 +113,18 @@ class InternetResearchService(
                 if (title.isBlank() || !isPublicHttps(uri) || !seen.add(uri.normalize().toString())) {
                     return@mapNotNull null
                 }
-                val snippet = snippets.getOrNull(seen.size - 1).orEmpty()
+                val snippet = snippets.getOrNull(anchorIndex).orEmpty()
                 InternetResearchHit(title, snippet, uri.normalize().toString(), host)
             }.take(limit.coerceIn(1, MAX_LIMIT))
         }
 
         private fun unwrapSearchUrl(rawHref: String): String? {
             val decoded = rawHref.replace("&amp;", "&")
-            val absolute = if (decoded.startsWith("//")) "https:$decoded" else decoded
+            val absolute = when {
+                decoded.startsWith("//") -> "https:$decoded"
+                decoded.startsWith("/") -> "https://duckduckgo.com$decoded"
+                else -> decoded
+            }
             val candidate = runCatching { URI(absolute) }.getOrNull() ?: return null
             val host = candidate.host?.lowercase().orEmpty()
             if (host.contains("duckduckgo.com")) {
@@ -137,7 +141,7 @@ class InternetResearchService(
         }
 
         private fun isPublicHttps(uri: URI): Boolean {
-            if (!uri.scheme.equals("https", ignoreCase = true)) return false
+            if (!uri.scheme.equals("https", ignoreCase = true) || uri.userInfo != null) return false
             val host = uri.host?.lowercase() ?: return false
             if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false
             val ipv4 = host.split('.').mapNotNull { it.toIntOrNull() }
