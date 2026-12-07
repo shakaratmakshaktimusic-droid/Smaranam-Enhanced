@@ -57,6 +57,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
     private val scriptureKnowledge = ScriptureKnowledgeEngine()
     private val memoryRepository = CompanionMemoryRepository(application)
     private val internetResearchService = InternetResearchService()
+    private val researchPageFetcher = ResearchPageFetcher()
 
     private val _state = MutableStateFlow(
         LocalAssistantUiState(modelInstalled = modelStore.isInstalled)
@@ -219,7 +220,8 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
             modelScope.launch {
                 try {
                     val report = internetResearchService.search(text)
-                    val answer = internetResearchService.formatResults(report)
+                    val inspectedPages = researchPageFetcher.inspect(report.results)
+                    val answer = internetResearchService.formatResults(report, inspectedPages)
                     _state.update { current ->
                         current.copy(
                             messages = current.messages.map { message ->
