@@ -11,6 +11,7 @@ enum class CompanionCapability {
     LOCAL_RESPONSE,
     SCRIPTURE_RETRIEVAL,
     INTERNET_RESEARCH,
+    SPECIALIST_AI,
     DEVICE_CONTEXT,
     PROTECTION_EXPLANATION
 }
@@ -67,6 +68,16 @@ class CompanionToolRouter {
     fun plan(message: String): CompanionPlan {
         val normalized = message.trim().lowercase()
         if (normalized.isEmpty()) return CompanionPlan.AnswerLocally
+
+        val asksForSpecialist = listOf(
+            "ask gemini", "use gemini", "ask the specialist", "specialist ai"
+        ).any(normalized::contains)
+        if (asksForSpecialist) {
+            return CompanionPlan.UseCapability(
+                CompanionCapability.SPECIALIST_AI,
+                "The user explicitly requested the optional specialist."
+            )
+        }
 
         val asksForResearch = listOf(
             "search the web", "search online", "look this up", "latest news",
