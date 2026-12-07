@@ -59,7 +59,7 @@ get("https://api.github.com/repos/"+ownerRepo+"/actions/runs?branch="+encodeURIC
 get("https://api.github.com/repos/"+ownerRepo+"/commits?sha="+encodeURIComponent(branch)+"&per_page=5"),
 get("https://api.github.com/repos/"+ownerRepo+"/branches/"+encodeURIComponent(branch))
 ]);
-const run=runs.workflow_runs?.[0];
+const run=runs.workflow_runs?.find(item=>item.name==="Smaranam Enhanced Android CI");
 document.getElementById("buildState").textContent=run?(run.conclusion||run.status).replaceAll("_"," "):"No run yet";
 document.getElementById("buildState").className="metric "+(run?.conclusion==="success"?"good":run?.conclusion==="failure"?"warn":"");
 document.getElementById("buildMeta").textContent=run?"Run #"+run.run_number+" · "+new Date(run.updated_at).toLocaleString():"Waiting for workflow";
