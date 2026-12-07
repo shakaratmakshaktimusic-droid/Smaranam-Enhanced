@@ -32,7 +32,9 @@ data class CompanionTurn(
 data class CompanionSafeContext(
     val activityCategory: CompanionActivityCategory = CompanionActivityCategory.UNKNOWN,
     val activeProtection: Boolean? = null,
-    val localeTag: String? = null
+    val localeTag: String? = null,
+    val screenInteractive: Boolean? = null,
+    val focusSessionActive: Boolean? = null
 )
 
 sealed interface CompanionPlan {
@@ -138,6 +140,8 @@ class CompanionIntelligence(
         appendLine("Permitted context:")
         appendLine("Activity category: ${request.context.activityCategory.name}")
         appendLine("Protection active: ${request.context.activeProtection ?: "unknown"}")
+        appendLine("Screen interactive: ${request.context.screenInteractive ?: "unknown"}")
+        appendLine("Focus session active: ${request.context.focusSessionActive ?: "unknown"}")
         request.context.localeTag?.let { appendLine("Locale: ${it.take(32)}") }
         appendLine("Recent conversation:")
         request.recentConversation.takeLast(maxHistoryTurns).forEach { turn ->
