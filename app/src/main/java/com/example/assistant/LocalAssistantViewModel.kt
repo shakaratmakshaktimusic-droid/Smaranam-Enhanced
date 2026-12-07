@@ -360,37 +360,57 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
 
         modelScope.launch {
             try {
-                val activeConversation = checkNotNull(conversation) {
+                val activeEngine = checkNotNull(engine) {
                     "The local assistant is not ready."
                 }
+                // Give every request a fresh native conversation. Reconstruct only the latest
+                // bounded turns from the app's chat state so native KV-cache/context cannot grow
+                // indefinitely across a long-running session.
+                val requestConversation = activeEngine.createConversation(
+                    ConversationConfig(systemInstruction = Contents.of(SYSTEM_INSTRUCTION))
+                )
                 val sharedContext = (getApplication<Application>() as? FreedomApplication)
                     ?.container?.companionCore?.context?.value
+                val recentTurns = _state.value.messages.asSequence()
+                    .filter { it.id != userMessage.id && it.id != assistantId && it.text.isNotBlank() }
+                    .toList()
+                    .takeLast(MAX_HISTORY_TURNS)
+                    .map { message ->
+                        CompanionTurn(
+                            role = if (message.isUser) CompanionTurn.Role.USER else CompanionTurn.Role.ASSISTANT,
+                            text = message.text
+                        )
+                    }
                 val localModel = object : LocalLanguageModel {
                     override val isReady: Boolean
-                        get() = conversation != null
+                        get() = engine != null
 
                     override suspend fun generate(prompt: String): String {
                         return buildString {
-                            activeConversation.sendMessageAsync(prompt).collect { chunk ->
+                            requestConversation.sendMessageAsync(prompt).collect { chunk ->
                                 append(chunk.toString())
                             }
                         }
                     }
                 }
-                val intelligence = CompanionIntelligence(localModel)
-                val response = intelligence.respond(
-                    CompanionRequest(
-                        message = text,
-                        context = CompanionSafeContext(
-                            activityCategory = sharedContext?.activityCategory
-                                ?: CompanionActivityCategory.UNKNOWN,
-                            screenInteractive = sharedContext?.screenInteractive,
-                            focusSessionActive = sharedContext?.focusSessionActive,
-                            relevantMemories = memoryRepository.findRelevant(text).map { it.text },
-                            responseStylePreference = feedbackRepository.profile().responseStyle.instruction
+                val response = try {
+                    CompanionIntelligence(localModel).respond(
+                        CompanionRequest(
+                            message = text,
+                            recentConversation = recentTurns,
+                            context = CompanionSafeContext(
+                                activityCategory = sharedContext?.activityCategory
+                                    ?: CompanionActivityCategory.UNKNOWN,
+                                screenInteractive = sharedContext?.screenInteractive,
+                                focusSessionActive = sharedContext?.focusSessionActive,
+                                relevantMemories = memoryRepository.findRelevant(text).map { it.text },
+                                responseStylePreference = feedbackRepository.profile().responseStyle.instruction
+                            )
                         )
-                    )
-                ).getOrThrow()
+                    ).getOrThrow()
+                } finally {
+                    runCatching { requestConversation.close() }
+                }
                 _state.update { current ->
                     current.copy(
                         messages = current.messages.map { message ->
@@ -534,6 +554,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
 
     companion object {
         private const val MAX_USER_MESSAGE_CHARS = 4_000
+        private const val MAX_HISTORY_TURNS = 8
         private const val SYSTEM_INSTRUCTION = """
             You are Smaranam, a calm, respectful, concise on-device assistant.
             Answer from your actual knowledge. If you are unsure, say so clearly.
