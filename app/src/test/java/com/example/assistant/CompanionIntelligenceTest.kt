@@ -38,6 +38,20 @@ class CompanionIntelligenceTest {
     }
 
     @Test
+    fun permittedProtectionAndLocaleContextAreIncludedInLocalPrompt() = runBlocking {
+        val model = FakeLocalModel()
+        CompanionIntelligence(model).respond(
+            CompanionRequest(
+                message = "Help me focus",
+                context = CompanionSafeContext(activeProtection = true, localeTag = "en-IN")
+            )
+        ).getOrThrow()
+
+        assertTrue(model.lastPrompt.orEmpty().contains("Protection active: true"))
+        assertTrue(model.lastPrompt.orEmpty().contains("Locale: en-IN"))
+    }
+
+    @Test
     fun ordinaryQuestionUsesLocalModel() = runBlocking {
         val model = FakeLocalModel()
         val result = CompanionIntelligence(model).respond(

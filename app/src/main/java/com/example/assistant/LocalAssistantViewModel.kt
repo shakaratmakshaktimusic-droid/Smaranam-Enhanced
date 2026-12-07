@@ -8,7 +8,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
-import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
@@ -53,7 +52,6 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
     private val modelScope = CoroutineScope(SupervisorJob() + modelDispatcher)
 
     private var engine: Engine? = null
-    private var conversation: Conversation? = null
     private var nextMessageId = 1L
     private val toolRouter = CompanionToolRouter()
     private val scriptureKnowledge = ScriptureKnowledgeEngine()
@@ -114,16 +112,17 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
             try {
                 val initialized = initializeEngine(modelStore.modelFile.absolutePath)
                 engine = initialized.first
-                conversation = initialized.second
                 _state.update {
                     it.copy(
                         modelInstalled = true,
                         loading = false,
                         ready = true,
-                        backendLabel = initialized.third,
+                        backendLabel = initialized.second,
                         error = null
                     )
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 _state.update {
                     it.copy(
@@ -136,7 +135,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
         }
     }
 
-    private fun initializeEngine(modelPath: String): Triple<Engine, Conversation, String> {
+    private fun initializeEngine(modelPath: String): Pair<Engine, String> {
         val cachePath = getApplication<Application>().cacheDir.absolutePath
         var gpuFailure: Exception? = null
 
@@ -145,10 +144,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
                 EngineConfig(modelPath = modelPath, backend = Backend.GPU(), cacheDir = cachePath)
             )
             gpuEngine.initialize()
-            val chat = gpuEngine.createConversation(
-                ConversationConfig(systemInstruction = Contents.of(SYSTEM_INSTRUCTION))
-            )
-            return Triple(gpuEngine, chat, "GPU")
+            return gpuEngine to "GPU"
         } catch (error: Exception) {
             gpuFailure = error
         }
@@ -158,10 +154,7 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
                 EngineConfig(modelPath = modelPath, backend = Backend.CPU(), cacheDir = cachePath)
             )
             cpuEngine.initialize()
-            val chat = cpuEngine.createConversation(
-                ConversationConfig(systemInstruction = Contents.of(SYSTEM_INSTRUCTION))
-            )
-            return Triple(cpuEngine, chat, "CPU")
+            return cpuEngine to "CPU"
         } catch (cpuError: Exception) {
             throw IllegalStateException(
                 "GPU and CPU initialization failed. GPU: ${gpuFailure?.message ?: "unavailable"}. CPU: ${cpuError.message ?: "unavailable"}.",
@@ -423,8 +416,14 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
                 val requestConversation = activeEngine.createConversation(
                     ConversationConfig(systemInstruction = Contents.of(SYSTEM_INSTRUCTION))
                 )
-                val sharedContext = (getApplication<Application>() as? FreedomApplication)
-                    ?.container?.companionCore?.context?.value
+                val appContainer = (getApplication<Application>() as? FreedomApplication)?.container
+                val sharedContext = appContainer?.companionCore?.context?.value
+                val activeProtection = appContainer?.fastStore?.readSnapshot()?.isStillActive(
+                    System.currentTimeMillis(),
+                    SystemClock.elapsedRealtime()
+                )
+                val localeTag = getApplication<Application>().resources.configuration.locales
+                    .get(0)?.toLanguageTag()
                 val recentTurns = _state.value.messages.asSequence()
                     .filter { it.id != userMessage.id && it.id != assistantId && it.text.isNotBlank() }
                     .toList()
@@ -455,6 +454,8 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
                             context = CompanionSafeContext(
                                 activityCategory = sharedContext?.activityCategory
                                     ?: CompanionActivityCategory.UNKNOWN,
+                                activeProtection = activeProtection,
+                                localeTag = localeTag,
                                 screenInteractive = sharedContext?.screenInteractive,
                                 focusSessionActive = sharedContext?.focusSessionActive,
                                 relevantMemories = memoryRepository.findRelevant(text).map { it.text },
@@ -573,26 +574,15 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
     }
 
     fun clearConversation() {
-        if (_state.value.busy || !_state.value.ready) return
-        modelScope.launch {
-            try {
-                conversation?.close()
-                conversation = engine?.createConversation(
-                    ConversationConfig(systemInstruction = Contents.of(SYSTEM_INSTRUCTION))
-                )
-                _state.update { it.copy(messages = emptyList(), error = null) }
-            } catch (error: Exception) {
-                _state.update { it.copy(error = error.message ?: "Could not reset the conversation.") }
-            }
-        }
+        if (_state.value.busy) return
+        // Clear the visible chat even when the optional LLM is not installed. Scripture,
+        // research and memory commands can be used without downloading the model.
+        _state.update { it.copy(messages = emptyList(), error = null) }
     }
 
     override fun onCleared() {
         modelScope.launch {
             try {
-                conversation?.cancelProcess()
-                conversation?.close()
-                conversation = null
                 engine?.close()
                 engine = null
             } catch (_: Exception) {
