@@ -260,6 +260,8 @@ class LocalAssistantViewModel(application: Application) : AndroidViewModel(appli
             val honestReply = when (plan.capability) {
                 CompanionCapability.INTERNET_RESEARCH ->
                     "Online research is not connected yet, so I won't claim to have searched. I can answer from local knowledge or research can be added in a later milestone."
+                CompanionCapability.SPECIALIST_AI ->
+                    "The optional Gemini specialist is not connected yet. It will remain disabled until the Firebase project configuration is confirmed. No prompt was sent to a cloud AI; the local model remains the default."
                 CompanionCapability.PROTECTION_EXPLANATION ->
                     "Protection-status explanations are not connected to this chat yet. Smaranam's deterministic protection system remains independent."
                 else -> "That capability is not connected yet."
