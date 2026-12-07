@@ -65,7 +65,7 @@ class InternetResearchService(
             }
             if (inspectedPages.isNotEmpty()) {
                 appendLine()
-                appendLine("Relevant extracted passages (verbatim excerpts):")
+                appendLine("Extracted source passages (verbatim excerpts):")
                 inspectedPages.forEachIndexed { index, page ->
                     appendLine()
                     appendLine("[${index + 1}] ${page.title} — ${page.domain}")
